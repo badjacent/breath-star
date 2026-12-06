@@ -467,6 +467,19 @@ public struct SidedBody: Sendable {
         return (c, 1 / compliance)
     }
 
+    /// The same body with the front wall's shift spring scaled (it is resisted as the wall is, so it
+    /// follows the wall's own stiffness when a hold or a bend changes it). Since 2026-12-06.
+    func scalingFrontShift(_ r: Double) -> SidedBody {
+        guard r != 1 else { return self }
+        let l = SidedCoordinate.flankL.rawValue, rr = SidedCoordinate.flankR.rawValue
+        var b = self
+        b.couplings = couplings.map { cp in
+            let others = cp.c.enumerated().allSatisfy { $0.offset == l || $0.offset == rr || $0.element == 0 }
+            return others && cp.c[l] != 0 && abs(cp.c[l] + cp.c[rr]) < 1e-12 * abs(cp.c[l]) ? (cp.c, cp.k * r) : cp
+        }
+        return b
+    }
+
     /// The couplings: the costal arch, the rigid sternum, and (if a side is dependent) the bed.
     static func couplings(anatomy a: AnatomyModel, stiffness k: [Double], archFactor: Double,
                           dependent: Side?, bedGain: Double) -> [(c: [Double], k: Double)] {

@@ -170,7 +170,7 @@ front belly (umbilicus region, forward), front upper chest (forward).
 
 Generated at commit 8ef38f7 (the commit that added this file; rerun the command after any rules change and keep the original table for the comparison).
 
-### Since 2026-12-06 (pleural field from each lung; passive flanks; fitted diaphragm)
+### Since 2026-12-06 (pleural field from each lung; passive flanks; fitted diaphragm; the review's smaller fixes)
 
 The table above is kept as written, for the comparison. After the fixes and the fit of 2026-12-06
 (`docs/STATUS.md`), the same command gives:
@@ -178,27 +178,28 @@ The table above is kept as written, for the comparison. After the fixes and the 
 ```
 Model predictions for the self-measurement plan (quiet breath 0.56 L; rules as of this commit).
 rc/ab: ribcage and belly shares of the breath (two bands, after an isovolume calibration).
-Markers (mm, outward): lateral lower ribs L/R (9th–10th rib level, z 13–18 / lower ribcage z 18–25),
+Markers (mm, outward): lateral L/R at z 13–18 (a person's 9th–10th rib level; in the model the ribs end at z 18,
+so this is flank) / lower ribcage z 18–25,
 front belly (umbilicus region, forward), front upper chest (forward).
 
      position                        rc/ab %    lat. lowest L/R  lat. lower L/R  belly fwd  chest fwd  lungs L/R mL
   A  sitting upright                 55/45      0.95/0.95        0.91/0.91       2.52       2.74       280/280
-  S  standing                        56/44      0.89/0.89        0.93/0.93       2.28       2.85       280/280
-  B  sitting slumped                 46/54      1.16/1.16        0.85/0.85       3.93       2.26       280/280
-  C  sitting, lower back arched 15°  56/44      0.89/0.89        0.94/0.94       2.26       2.86       280/280
+  S  standing                        56/44      0.90/0.90        0.93/0.93       2.27       2.85       280/280
+  B  sitting slumped                 46/54      1.14/1.14        0.86/0.86       4.01       2.26       280/280
+  C  sitting, lower back arched 15°  56/44      0.89/0.89        0.93/0.93       2.26       2.86       280/280
   C2 sitting, mid-back arched 15°    60/40      0.72/0.72        0.82/0.82       2.14       2.96       280/280
-  D  sitting, side-bend left 20°     55/45      0.77/1.15        0.72/1.14       2.50       2.74       280/280
-  E  sitting, side-bend right 20°    55/45      1.15/0.77        1.14/0.72       2.50       2.74       280/280
-  F  sitting, turned left 30°        44/56      1.36/1.36        0.95/0.95       3.69       2.21       280/280
+  D  sitting, side-bend left 20°     55/45      0.78/1.14        0.72/1.14       2.50       2.74       280/280
+  E  sitting, side-bend right 20°    55/45      1.14/0.78        1.14/0.72       2.50       2.74       280/280
+  F  sitting, turned left 30°        44/56      1.36/1.36        0.95/0.95       3.70       2.21       280/280
   G  lying on the back, legs long    34/66      2.36/2.36        1.21/1.21       4.88       1.94       280/280
-  H  lying on the back, knees bent   33/67      2.07/2.08        1.15/1.15       5.07       1.87       280/280
-  I  lying on the right side         33/67      2.84/0.54        1.77/0.78       7.08       1.94       277/283
+  H  lying on the back, knees bent   33/67      2.05/2.06        1.16/1.16       5.13       1.87       280/280
+  I  lying on the right side         33/67      2.96/0.53        1.75/0.79       6.90       1.93       277/283
   J  lying face down                 22/78      5.46/5.47        1.77/1.77       0.09       1.21       280/280
   K  reclined 45°                    50/50      1.33/1.33        1.06/1.06       3.13       2.62       280/280
 
-  G vs H, front belly (mm forward): low (2–8 cm above the iliac crests) 3.49 → 4.19, high (10–16 cm) 4.51 → 4.25.
+  G vs H, front belly (mm forward): low (2–8 cm above the iliac crests) 3.49 → 4.24, high (10–16 cm) 4.51 → 4.28.
 
-  Before/after Example: sitting, lying, one foot standing: belly share scan → final-rest: no slow state 66.3 → 66.3; H2 (use loosens, gain 0.3, τ 5 min) 66.3 → 68.3.
+  Before/after Example: sitting, lying, one foot standing: belly share scan → final-rest: no slow state 66.3 → 66.3; H2 (use loosens, gain 0.3, τ 5 min) 66.3 → 68.4.
 ```
 
 The lateral wall at the lowest ribs moves more and the front of the belly less (the flanks are no

@@ -22,7 +22,9 @@ import Foundation
 //     "relation": "…",
 //     "claim": {"kind": "sideMore", "side": "left", "text": "…"}
 //            | {"kind": "ribcageShare", "lowerThan": "id", "higherThan": "id", "text": "…"}
-//            | {"kind": "bellyShare", "higherThan": "id", "text": "…"}
+//            | {"kind": "bellyShare", "lowerThan": "id", "higherThan": "id", "text": "…"}
+//            // lowerThan/higherThan: this step's share against step id's, whether id comes before or
+//            // after (until 2026-12-06 a later id silently reversed bellyShare's comparison)
 //            | {"kind": "notRepresented", "text": "…"},
 //     "note": "…", "minutes": 3
 //   }]
@@ -109,6 +111,7 @@ extension Lesson {
         ]
         guard var c = postures[s.posture] else { throw LessonFileError.unknown(field: "posture", value: s.posture, step: s.id) }
         if let l = s.legs { c = c.with(Legs(left: l.left, right: l.right, feetStanding: l.feetStanding ?? true)) }
+        let baseSpine = c.spine
         if let sp = s.spine {
             let split = SpineShape(flexion: sp.flexion ?? 0, sideBend: sp.sideBend ?? 0, rotation: sp.rotation ?? 0)
             c.spine.lumbarFlexion += split.lumbarFlexion + (sp.lumbarFlexion ?? 0)
@@ -133,15 +136,17 @@ extension Lesson {
             switch k.kind {
             case "sideMore": claim = .sideMore(try side(k.side ?? "", s.id), k.text)
             case "ribcageShare": claim = .ribcageShare(lowerThan: k.lowerThan, higherThan: k.higherThan, k.text)
-            case "bellyShare": claim = .bellyShare(higherThan: k.higherThan ?? "", k.text)
+            case "bellyShare": claim = .bellyShare(lowerThan: k.lowerThan, higherThan: k.higherThan, k.text)
             case "notRepresented": claim = .notRepresented(k.text)
             default: throw LessonFileError.unknown(field: "claim kind", value: k.kind, step: s.id)
             }
         } else { claim = .none }
-        return LessonStep(s.id, source: s.source ?? "", label: s.label, c,
-                          position: try prov(s.provenance?.position, "position"), shape: try prov(s.provenance?.shape, "shape"),
-                          tone: try prov(s.provenance?.tone, "tone"), relation: s.relation ?? "", claim: claim,
-                          note: s.note ?? "", minutes: s.minutes ?? 3)
+        var step = LessonStep(s.id, source: s.source ?? "", label: s.label, c,
+                              position: try prov(s.provenance?.position, "position"), shape: try prov(s.provenance?.shape, "shape"),
+                              tone: try prov(s.provenance?.tone, "tone"), relation: s.relation ?? "", claim: claim,
+                              note: s.note ?? "", minutes: s.minutes ?? 3)
+        step.baseSpine = baseSpine
+        return step
     }
 }
 

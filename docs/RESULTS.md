@@ -26,7 +26,7 @@ is fitted to the resting volumes (2026-12-06).
 
 | | model | data |
 |---|---|---|
-| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 40.8/15.2/44.0; end-expiratory volume as sitting | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
+| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 40.8/15.2/44.0; end-expiratory volume **0.17 L above sitting since 2026-12-06** (the bend's dome rise now counts; as sitting before) | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
 | 45°, shares | 36.1/13.5/50.4 (**belly just outside 2 SE of Mendes since 2026-12-06**; 34.5/13.3/52.2 before) | Mendes men 31.0/14.3/55.4; LoMauro 2024 belly 52.0 |
 | supine, shares | 24.3/9.4/66.3 (23.3/9.7/67.0 before 2026-12-06) | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
 | side-lying, floor-side lung | **50.5%, just below the range** (59.2% before 2026-12-06's fixes, 56.3% after the pleural fix alone) | 51–62% (Amano, Grant) |

@@ -146,7 +146,8 @@ extension SidedBody {
             let gain = c.isRib ? rules.ribBendGain : rules.wallBendGain
             b.stiffness[c.rawValue] *= exp(-gain * s.axial + rules.twistGain * s.shear)
         }
-        return b
+        let a = SidedCoordinate.abdomen.rawValue
+        return b.scalingFrontShift(b.stiffness[a] / stiffness[a])
     }
 }
 

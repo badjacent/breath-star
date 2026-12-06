@@ -32,7 +32,8 @@ func runMeasurePredictions(_ args: ArraySlice<String>) {
     }
     print("Model predictions for the self-measurement plan (quiet breath 0.56 L; rules as of this commit).")
     print("rc/ab: ribcage and belly shares of the breath (two bands, after an isovolume calibration).")
-    print("Markers (mm, outward): lateral lower ribs L/R (9th–10th rib level, z 13–18 / lower ribcage z 18–25),")
+    print("Markers (mm, outward): lateral L/R at z 13–18 (a person's 9th–10th rib level; in the model the ribs end at z 18,")
+    print("so this is flank) / lower ribcage z 18–25,")
     print("front belly (umbilicus region, forward), front upper chest (forward).\n")
     print("  " + pad("", 3) + pad("position", 32) + pad("rc/ab %", 11) + pad("lat. lowest L/R", 17) + pad("lat. lower L/R", 16) + pad("belly fwd", 11) + pad("chest fwd", 11) + "lungs L/R mL")
     for (id, label, c) in rows {

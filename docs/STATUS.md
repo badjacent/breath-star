@@ -3,12 +3,23 @@
 As of 2026-12-06. All seven stages of the lesson plan
 (`docs/LESSON_ADAPTATION.md` §9) are built: configuration → body, the gravity rules, the spine's shape,
 lessons as data, slow-state hypotheses, and the viewer playing a lesson. Numbers are in
-`docs/RESULTS.md`. `swift test`: 143 tests, 12 known issues.
+`docs/RESULTS.md`. `swift test`: 147 tests, 13 known issues.
 
 ## Since 2026-11-11
 
 Fixes from an independent review (2026-12-06):
 
+- **Smaller fixes** (review findings 4–5; tests `ReviewFixes`):
+  - share claims in a lesson (`bellyShare`, `ribcageShare`) take `lowerThan` or `higherThan` and mean
+    the same whether the other step comes earlier or later. Before, a later step reversed
+    `bellyShare` and was skipped by `ribcageShare`;
+  - the lesson's "why" removes only the step's own bend, keeping standing's and the legs' shape;
+  - the front wall's halves meet at the midline (their shift fades as sin ψ);
+  - holding or bending the front wall scales the spring on its halves' shift too;
+  - the bend's dome rise now counts in the resting volume. Standing then rests 0.17 L above sitting
+    (Attali: about the same), a new known issue (`standingFromTheHips`);
+  - the measurement plan's z 13–18 marker is labelled as flank in the model;
+  - the viewer's side-lying note: the upper side's lower ribs now move about 1.8 mm (Takashima 1.70).
 - **The relaxed diaphragm is fitted** to the resting volumes (0.07 L/cmH2O; belly-wall gain refitted
   0.04 → 0.12), after the pleural fix below left them ~2.5× too large. It trades the volumes for four
   data checks (see Known issues). In a private lesson encoding, one side-difference verdict drops
@@ -50,11 +61,30 @@ Viewer additions (`breathstar viewer`; display only, the mechanics are unchanged
   The stiffness is split into tissue, contact and tone by regenerating the configuration without tone
   and without contacts. "Add the resting load" adds the posture's resting strain (the weight's settle,
   the spine's bend, or the side-lying arc) and the trunk's weight on the floor (35 kg, ASSUMED).
-  Lying on the right side against lying on the back, near the top of the breath, the floor side's
-  share is: stretch 42% (58% with the resting load), push 47%, effort 50%. The breath changes floor
-  pressure by a few cmH2O against about 110 resting. The springs are linear: real tissue stiffens as it
-  stretches, which these fields can't show. Test: `FeltTests` (it also pins the surface units: cm for
-  `surfaceDisplacement`, mm for `sectorMotion`).
+  Lying on the right side, at 90% of the way into the breath, the floor side's share of each field
+  (|value| × area) is:
+  - stretch 41%, or 59% with the resting load. Most of that comes from the side-lying arc, a geometric
+    overlay the mechanics don't use, added as if the wall's girth didn't change;
+  - push 50% (53% with the resting load);
+  - effort 50%.
+
+  Lying on the back every field splits 50/50. The breath changes floor pressure by up to about
+  4 cmH2O against about 110 resting lying on the side (80 on the back, 55 reclined at 45°). The springs
+  are linear: real tissue stiffens as it stretches, which these fields can't show. Test: `FeltTests`
+  (it also pins the surface units: cm for `surfaceDisplacement`, mm for `sectorMotion`).
+
+  Fixed 2026-12-06 (the review):
+  - push and effort are projected with the coordinates' overlap (a ridge-regularised Gram matrix; the
+    old one-at-a-time projection did about 3× the forces' work, and an exact one needs pressures of
+    thousands of cmH2O, because the near-rigid dilations and sternum carry internal forces no smooth
+    surface pressure can);
+  - the resting floor load follows the angle (reclined at 45°, the backrest no longer takes the whole
+    weight);
+  - softening counts as tissue, not negative effort;
+  - the slow-state case gets its own split.
+
+  Effort can still show small negative patches where the regularised projection mixes neighbouring
+  coordinates.
 - **Compare and difference** (2026-11-27). A second blur of another posture and case at the same point
   in the breath, or the point-by-point difference (orange: more in the first; blue: more in the
   comparison).
@@ -67,8 +97,12 @@ Viewer additions (`breathstar viewer`; display only, the mechanics are unchanged
 - **Playback**: random timing variation per breath (made up, off by default), and the blur in its own
   window for a second display.
 
-## Known issues (the 12 `withKnownIssue` checks)
+## Known issues (the 13 `withKnownIssue` checks)
 
+- **Standing's resting volume** (`standingFromTheHips`, since 2026-12-06): 0.17 L above sitting,
+  against "about the same" (Attali 2024; tolerance 0.1 L). It comes from counting the bend's dome rise:
+  standing's hip-derived extension (13.5°, from a cushion MRI slope) lowers the domes through the
+  assumed bend coupling (0.5).
 - **The relaxed diaphragm's fit and its costs** (2026-12-06). After the pleural fix the resting
   volumes were ~2.5× too large. The diaphragm's passive compliance is now fitted to them (0.07 L/cmH2O,
   was an assumed 1.0), with the belly wall's gain refitted (0.12). Sitting → side (−0.51 L) and

@@ -188,7 +188,7 @@ func runStage4Extension(_ args: ArraySlice<String>) {
         print("  " + pad(f(share, 1), 14) + cells.joined())
     }
     print("Lateral lower-rib motion (mm, outward, end-expiration → end-inspiration, quiet tidal held):")
-    print("  " + pad("case", 30) + pad("z 18–25 (lower ribcage)", 26) + "z 13–18 (lowest ribs, the 9th–10th)")
+    print("  " + pad("case", 30) + pad("z 18–25 (lower ribcage)", 26) + "z 13–18 (a person's 9th–10th ribs; flank in the model)")
     for (label, c, r) in rows {
         print("  " + pad(label, 30) + pad(f(lateral(c, r, z: 18...25), 3), 26) + f(lateral(c, r, z: 13...18), 3))
     }

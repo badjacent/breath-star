@@ -244,7 +244,7 @@ function scaffold() {
     el("text", { x: x1 - 10, y: LV.y - 150, fill: "var(--muted)", "font-size": 11, "text-anchor": "end" }).textContent = "head →";
     // What the model can't explain (side-lying session, critique 3 fixes): Takashima's largest side-lying motion.
     el("text", { x: x0 - 30, y: LV.y - 170, fill: "var(--muted)", "font-size": 11 }).textContent =
-      "Unexplained: the upper side's lower ribs move 1.70 mm sideways (Takashima); the model gives about 0.5 without the lift, and the lift fails the front markers.";
+      "Takashima: the upper side's lower ribs move 1.70 mm sideways; the model gives about 1.8 (lower ribcage, z 18–25; since 2026-12-06).";
     paths.spine = el("path", { fill: "none", stroke: "var(--spine)", "stroke-width": 4, "stroke-linecap": "round" });
   } else {
     paths.spine = null;
@@ -581,11 +581,17 @@ function rowAt(arr, f) {
   const n = arr.length, g = ((f % n) + n) % n, i = Math.floor(g) % n, j = (i + 1) % n, a = g - Math.floor(g);
   return arr[i].map((v, c) => v + a * (arr[j][c] - v));
 }
-// A generalised force per coordinate as a surface pressure (cmH2O): f_c · b_c / Σ b_c²·a, the
-// diaphragm's left out (it has no wall: it goes to the domes).
+// Generalised forces as a surface pressure (cmH2O): the least field doing each force's work,
+// p = Σ α_c b_c with α = G⁻¹F (Felt.swift); the domes' coordinates are left out (they go to the domes).
 function forceField(surf, B, F) {
-  const n = surf.x.length, v = new Float64Array(n);
-  for (let c = 0; c < F.length; c++) { const N = surf.norm[c]; if (!N || !F[c]) continue; const k = F[c] / N, b = B[c]; for (let j = 0; j < n; j++) v[j] += k * b[j]; }
+  const n = surf.x.length, v = new Float64Array(n), P = surf.gramInverse;
+  for (let c = 0; c < F.length; c++) {
+    let k = 0;
+    for (let d = 0; d < F.length; d++) k += P[c][d] * F[d];
+    if (!k) continue;
+    const b = B[c];
+    for (let j = 0; j < n; j++) v[j] += k * b[j];
+  }
   return v;
 }
 const patchCache = {};

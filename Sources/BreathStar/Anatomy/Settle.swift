@@ -498,7 +498,10 @@ extension BodyGenerator {
             }
         }
         return RuleBody(configuration: c, body: body, settled: s,
-                        frcChange: linearChange * squash,
+                        // The bend's dome rise (stage 4) also takes volume from the lungs; until 2026-12-06
+                        // it moved the domes (force, apposition) but not the resting volume (found by an
+                        // independent review).
+                        frcChange: linearChange * squash - (bendRise[0] + bendRise[1]),
                         domeRise: rise, diaphragmForceScale: forceScale, abdomenComplianceScale: wall,
                         driveScale: driveScale, ribDriveScale: ribDriveScale, tidalAtSeatedDrive: free)
     }

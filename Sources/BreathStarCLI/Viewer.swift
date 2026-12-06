@@ -356,10 +356,11 @@ func viewerData(lesson: Lesson = Lessons.example) -> (json: Data, report: [Strin
             out[st.id] = m
             let verdict = lessonVerdict(st, m, out, lesson: lesson, breath: breathOf)
             let stepSplit = feltSplit(c, drive: drive)
-            var cases: [(String, String, SidedBody)] = [("reference", "the step's breath", rule.body)]
+            var cases: [(String, String, SidedBody, FeltSplit)] = [("reference", "the step's breath", rule.body, stepSplit)]
             if st.id == lesson.before || st.id == lesson.after {
                 var cs = c; cs.carried = carried[st.id]!
-                cases.append(("slow", "with the slow state so far (H1 + H2, τ 5 min: a hypothesis)", BodyGenerator.general(cs, drive: drive).body))
+                cases.append(("slow", "with the slow state so far (H1 + H2, τ 5 min: a hypothesis)", BodyGenerator.general(cs, drive: drive).body,
+                              feltSplit(cs, drive: drive)))
             }
             let shape = c.spine.isNeutral ? "" : String(format: "spine: flexion %.0f/%.0f°, side-bend %.0f/%.0f° (lumbar/thoracic)",
                                                          c.spine.lumbarFlexion, c.spine.thoracicFlexion, c.spine.lumbarSideBend, c.spine.thoracicSideBend)
@@ -372,7 +373,7 @@ func viewerData(lesson: Lesson = Lessons.example) -> (json: Data, report: [Strin
                            "provenance": "position \(st.position.rawValue), shape \(st.shape.rawValue), tone \(st.tone.rawValue)",
                            "drive": round5(rule.driveScale)] as [String: Any],
                 "cases": cases.map { sidedViewerCase(id: $0.0, label: $0.1, body: $0.2, drive: drive,
-                                                      sizing: "quiet tidal volume (\(String(format: "%.2f", quiet)) L)", felt: stepSplit) },
+                                                      sizing: "quiet tidal volume (\(String(format: "%.2f", quiet)) L)", felt: $0.3) },
                 "own": rule.body.geometry.own.map(round4),
             ]
             if let bend = bendData(c.posture == .upright ? AnatomyModel() : AnatomyModel.resting(gravity: c.gravity), c.spine) { entry["bend"] = bend }
@@ -536,6 +537,7 @@ func blurSurface(_ a: AnatomyModel, map: CoordinateMap? = nil, alternatives: [(a
         }
         out["strain"] = sb
         out["norm"] = raw.map { b in round4(0.001 * zip(b, g.area).reduce(0.0) { $0 + $1.0 * $1.0 * $1.1 }) }
+        out["gramInverse"] = gramProjector(raw, area: g.area).map { $0.map(round4) }
         out["psi"] = g.psi
         out["side"] = g.side.map { $0 == .left ? 1 : -1 }
         out["volumeCheck"] = raw.map { b in round4(0.001 * zip(b, g.area).reduce(0.0) { $0 + $1.0 * $1.1 }) }

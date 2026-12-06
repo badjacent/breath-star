@@ -54,8 +54,8 @@ public enum LessonClaim: Sendable {
     case sideMore(Side, String)
     /// The ribcage's share falls (or rises) against the given step.
     case ribcageShare(lowerThan: String?, higherThan: String?, String)
-    /// The belly's share rises against the given step.
-    case bellyShare(higherThan: String, String)
+    /// The belly's share falls (or rises) against the given step.
+    case bellyShare(lowerThan: String?, higherThan: String?, String)
 }
 
 public struct LessonStep: Sendable {
@@ -72,6 +72,9 @@ public struct LessonStep: Sendable {
     public var note: String
     /// How long the step lasts, minutes (ASSUMED from the recording's pace; stage 6).
     public var minutes: Double
+    /// The spine's shape the posture and legs bring before the step adds its own (standing's hip-derived
+    /// extension, the legs' pelvic roll), so the step's own bend can be told apart. Since 2026-12-06.
+    public var baseSpine: SpineShape = .neutral
 
     public init(_ id: String, source: String, label: String, _ c: BodyConfiguration,
                 position: Provenance, shape: Provenance = .inferred, tone: Provenance = .inferred,
@@ -118,7 +121,8 @@ extension SidedBody {
                 b.couplings.append((c, (t.factor - 1) * stiffness[k] / (c[k] * c[k])))
             }
         }
-        return b
+        let a = SidedCoordinate.abdomen.rawValue
+        return b.scalingFrontShift(b.stiffness[a] / stiffness[a])
     }
 }
 

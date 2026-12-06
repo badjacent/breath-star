@@ -412,7 +412,9 @@ extension AnatomyModel {
         let margin = ribDisplacement(z: rb, psi: psi, side: side, upper: false, s)
         let c = marginCarry(z, height: rb), b = bulge(z, height: rb)
         return (margin.x * c + s.abdomenFlank[side.rawValue] * b * abs(sin(psi)),
-                margin.y * c + (s.abdomenFront + (side == .left ? 1 : -1) * s.abdomenFrontShift) * b * pow((1 + cos(psi)) / 2, bulgeExponent),
+                // The halves' shift fades to zero at the front midline (× sin ψ), so the two halves meet
+                // there (until 2026-12-06 it jumped by ±shift at ψ = 0; found by an independent review).
+                margin.y * c + (s.abdomenFront + (side == .left ? 1 : -1) * s.abdomenFrontShift * sin(psi)) * b * pow((1 + cos(psi)) / 2, bulgeExponent),
                 margin.z * pow(c, verticalCarryExponent))
     }
 

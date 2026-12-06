@@ -28,7 +28,9 @@ func runLesson(_ args: ArraySlice<String>) {
         out[st.id] = m
         // Why: remove one ingredient at a time.
         var plain = c; plain.gravity = (0, 0, -1); plain.contacts = []
-        var flat = c; flat.spine = .neutral
+        // The step's own bend only: the posture's and legs' shape stays (standing's extension, the
+        // legs' pelvic roll). Until 2026-12-06 this removed those too.
+        var flat = c; flat.spine = st.baseSpine
         var loose = c; loose.tone = []
         func delta(_ x: BodyConfiguration) -> String { f((m.abdomenShare - breath(x).m.abdomenShare) * 100, 1) }
         let posture = c.posture != .upright || !c.contacts.isEmpty
@@ -88,6 +90,19 @@ func runLessonSlow(_ args: ArraySlice<String>) {
 /// A step's verdict against its claim (docs/LESSON_ADAPTATION.md §7), given the earlier steps' breaths.
 func lessonVerdict(_ st: LessonStep, _ m: SidedBreath, _ out: [String: SidedBreath], lesson: Lesson,
                    breath: (BodyConfiguration) -> SidedBreath) -> String {
+    // The compared step's breath, whether it comes before (already run) or later in the lesson.
+    func other(_ id: String) -> SidedBreath? { out[id] ?? lesson.step(id).map { breath($0.configuration) } }
+    func shareVerdict(_ name: String, _ share: (SidedBreath) -> Double, _ lower: String?, _ higher: String?, _ text: String) -> String {
+        var ok = true, parts: [String] = []
+        for (id, wantHigher) in [(lower, false), (higher, true)] {
+            guard let id else { continue }
+            guard let o = other(id) else { return "no comparison — step '\(id)' is not in the lesson" }
+            let here = share(m), there = share(o)
+            ok = ok && (wantHigher ? here > there : here < there)
+            parts.append("\(name) \(f(here * 100))% here vs \(id) \(f(there * 100))%")
+        }
+        return (ok ? "consistent under these assumptions" : "contradicts this modelled case") + " — \(text): " + parts.joined(separator: "; ")
+    }
     switch st.claim {
     case .none: return "no claim encoded"
     case .notRepresented(let why): return "not represented — " + why
@@ -99,21 +114,8 @@ func lessonVerdict(_ st: LessonStep, _ m: SidedBreath, _ out: [String: SidedBrea
             + " lower ribs \(f((m.lower[side.rawValue] - m.lower[1 - side.rawValue]) * 1000, 0)),"
             + " belly \(f((m.abdomen[side.rawValue] - m.abdomen[1 - side.rawValue]) * 1000, 0)) mL)"
     case .ribcageShare(let lower, let higher, let text):
-        let rc = m.upperShare + m.lowerShare
-        var ok = true, parts: [String] = []
-        if let id = lower, let o = out[id] { ok = ok && rc < o.upperShare + o.lowerShare; parts.append("ribcage \(f(rc * 100))% vs \(id) \(f((o.upperShare + o.lowerShare) * 100))%") }
-        if let id = higher, let o = out[id] { ok = ok && rc > o.upperShare + o.lowerShare; parts.append("ribcage \(f(rc * 100))% vs \(id) \(f((o.upperShare + o.lowerShare) * 100))%") }
-        return (ok ? "consistent under these assumptions" : "contradicts this modelled case") + " — \(text): " + parts.joined(separator: "; ")
-    case .bellyShare(let id, let text):
-        if let o = out[id] {
-            return (m.abdomenShare > o.abdomenShare ? "consistent under these assumptions" : "contradicts this modelled case")
-                + " — \(text): belly \(f(m.abdomenShare * 100))% vs \(id) \(f(o.abdomenShare * 100))%"
-        } else {
-            // The comparison step comes later: compare when it is known.
-            guard let later = lesson.step(id) else { return "no comparison — step '\(id)' is not in the lesson" }
-            let o = breath(later.configuration)
-            return (o.abdomenShare > m.abdomenShare ? "consistent under these assumptions" : "contradicts this modelled case")
-                + " — \(text): belly \(f(m.abdomenShare * 100))% here vs \(id) \(f(o.abdomenShare * 100))%"
-        }
+        return shareVerdict("ribcage", { $0.upperShare + $0.lowerShare }, lower, higher, text)
+    case .bellyShare(let lower, let higher, let text):
+        return shareVerdict("belly", { $0.abdomenShare }, lower, higher, text)
     }
 }
