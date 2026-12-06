@@ -31,7 +31,9 @@ import Testing
         let r = try breath(.rightSideDown), l = try breath(.leftSideDown)
         let floorShare = r.lung[1] / (r.lung[0] + r.lung[1])
         #expect(abs(floorShare - 0.563) < 0.01)  // fitted to Amano 2024 / Grant 2011
-        #expect(abs(r.abdomenShare - 0.809) < 0.01)
+        // 80.9% as built by hand; 79.5% since 2026-12-06 (the pleural field taken from each lung's centre,
+        // the flanks without a phasic force): a snapshot of this build, not data.
+        #expect(abs(r.abdomenShare - 0.795) < 0.01)
         #expect(abs(r.lung[0] - l.lung[1]) < 0.002 && abs(r.lung[1] - l.lung[0]) < 0.002)
     }
 

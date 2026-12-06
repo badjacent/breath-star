@@ -508,18 +508,37 @@ public struct SidedBody: Sendable {
         let cs = couplings(anatomy: anatomy, stiffness: k, archFactor: passive.sternalCoupling, dependent: nil, bedGain: 0)
         let n = SidedCoordinate.count, a = SidedCoordinate.abdomen.rawValue
         let jth = [g.thorax(0), g.thorax(1)], jab = g.abdominalCavity
-        var q = q0
-        var rest = 0.0
-        for j in 0..<n where j != a { rest += jab[j] * q[j] }
-        q[a] = -rest / jab[a]
-        func dot(_ v: [Double]) -> Double { zip(v, q).reduce(0) { $0 + $1.0 * $1.1 } }
-        let ppl = (0..<2).map { -dot(jth[$0]) / (passive.lungCompliance / 2) }
         var body = SidedBody(anatomy: anatomy, geometry: g, passive: passive, stiffness: k, peakForce: [], dependent: nil)
         body.couplings = cs + (frontShiftCoupling(anatomy: anatomy, compliance: passive.abdomenCompliance).map { [$0] } ?? [])
-        let kq = multiply(body.stiffnessMatrix, q)
-        let pab = (kq[a] - ppl[0] * jth[0][a] - ppl[1] * jth[1][a]) / jab[a]
-        var force = (0..<n).map { kq[$0] - ppl[0] * jth[0][$0] - ppl[1] * jth[1][$0] - pab * jab[$0] }
-        force[a] = 0
+        let km = body.stiffnessMatrix
+        let flanks = [SidedCoordinate.flankL.rawValue, SidedCoordinate.flankR.rawValue]
+        // The forces that hold the reference at peak inspiration. The flanks have no muscle of their own
+        // in the breath (the abdominal muscles are relaxed): each flank takes the place where the
+        // abdominal pressure and its springs balance, found by iteration. (Until 2026-12-06 the flanks
+        // were held at the reference's zero by an inward phasic force, ~−0.4 cmH2O; found by an
+        // independent review.)
+        var q = q0
+        var force = [Double](repeating: 0, count: n)
+        for _ in 0..<200 {
+            var rest = 0.0
+            for j in 0..<n where j != a { rest += jab[j] * q[j] }
+            q[a] = -rest / jab[a]
+            func dot(_ v: [Double]) -> Double { zip(v, q).reduce(0) { $0 + $1.0 * $1.1 } }
+            let ppl = (0..<2).map { -dot(jth[$0]) / (passive.lungCompliance / 2) }
+            let kq = multiply(km, q)
+            let pab = (kq[a] - ppl[0] * jth[0][a] - ppl[1] * jth[1][a]) / jab[a]
+            force = (0..<n).map { kq[$0] - ppl[0] * jth[0][$0] - ppl[1] * jth[1][$0] - pab * jab[$0] }
+            force[a] = 0
+            let worst = flanks.map { abs(force[$0]) }.max() ?? 0
+            if worst < 1e-12 { break }
+            // Newton-like step on each flank (its own stiffness plus its pull on the abdomen's volume).
+            for f in flanks {
+                let r = jab[f] / jab[a]
+                let stiff = km[f][f] + r * r * km[a][a]
+                q[f] -= force[f] / max(1e-9, stiff)
+            }
+        }
+        for f in flanks { force[f] = 0 }
         body.peakForce = force
         // The reference is symmetric (equal pleural pressures), so the mediastinum doesn't change it.
         return mediastinalTransmission.map { body.withMediastinum(transmission: $0) } ?? body

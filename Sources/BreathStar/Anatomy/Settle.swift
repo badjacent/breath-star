@@ -196,14 +196,14 @@ public struct SettledState: Sendable {
 
 extension SidedBody {
     /// Depth moments (L·cm) per unit of each coordinate: how far each coordinate moves the abdominal
-    /// contents (index 0) and the thoracic contents (index 1) along x, y, z.
+    /// contents (index 0) and each lung's contents (index 1 left, 2 right) along x, y, z.
     func contentMoments() -> [[(x: Double, y: Double, z: Double)]] {
         let a = anatomy, n = SidedCoordinate.count, h = 1e-3
         let nz = 24, np = 18
-        func flux(_ state: AnatomyState, z zs: ClosedRange<Double>) -> (x: Double, y: Double, z: Double) {
+        func flux(_ state: AnatomyState, z zs: ClosedRange<Double>, side only: Side) -> (x: Double, y: Double, z: Double) {
             var m = (x: 0.0, y: 0.0, z: 0.0)
             let dz = (zs.upperBound - zs.lowerBound) / Double(nz)
-            for side in Side.allCases {
+            for side in Side.allCases where side == only {
                 for zi in 0..<nz {
                     let z = zs.lowerBound + (Double(zi) + 0.5) * dz
                     let (ap, w) = a.base(z)
@@ -232,30 +232,62 @@ extension SidedBody {
             var e = [Double](repeating: 0, count: n); e[j] = h
             var em = e; em[j] = -h
             let sp = a.sidedState(e), sm = a.sidedState(em)
-            func diff(_ zs: ClosedRange<Double>) -> (x: Double, y: Double, z: Double) {
-                let p = flux(sp, z: zs), m = flux(sm, z: zs)
+            func diff(_ zs: ClosedRange<Double>, _ s: Side) -> (x: Double, y: Double, z: Double) {
+                let p = flux(sp, z: zs, side: s), m = flux(sm, z: zs, side: s)
                 return ((p.x - m.x) / (2 * h), (p.y - m.y) / (2 * h), (p.z - m.z) / (2 * h))
             }
-            let wall = diff(0...a.costalMargin), lower = diff(a.costalMargin...a.xiphoid), upper = diff(a.xiphoid...a.top)
-            var apposedShare = 0.0, lowerTotal = 0.0
-            for k in 0..<2 { apposedShare += g.lowerApposed[k][j]; lowerTotal += g.lower(k)[j] }
-            let f = abs(lowerTotal) > 1e-12 ? apposedShare / lowerTotal : 1
-            var ab = (x: wall.x + f * lower.x, y: wall.y + f * lower.y, z: wall.z + f * lower.z)
-            var th = (x: upper.x + (1 - f) * lower.x, y: upper.y + (1 - f) * lower.y, z: upper.z + (1 - f) * lower.z)
-            for k in 0..<2 {
+            var ab = (x: 0.0, y: 0.0, z: 0.0)
+            var th: [(x: Double, y: Double, z: Double)] = []
+            for (k, side) in [Side.left, .right].enumerated() {
+                let wall = diff(0...a.costalMargin, side), lower = diff(a.costalMargin...a.xiphoid, side)
+                let upper = diff(a.xiphoid...a.top, side)
+                // The lower band's apposed part faces the abdomen, the rest the lung (this side's split).
+                let lowerTotal = g.lower(k)[j]
+                let f = abs(lowerTotal) > 1e-12 ? g.lowerApposed[k][j] / lowerTotal : 1
                 let v = g.diaphragm[k][j], c = dome[k]
-                ab.x -= v * c.x; ab.y -= v * c.y; ab.z -= v * c.z
-                th.x += v * c.x; th.y += v * c.y; th.z += v * c.z
+                ab.x += wall.x + f * lower.x - v * c.x; ab.y += wall.y + f * lower.y - v * c.y; ab.z += wall.z + f * lower.z - v * c.z
+                th.append((upper.x + (1 - f) * lower.x + v * c.x, upper.y + (1 - f) * lower.y + v * c.y,
+                           upper.z + (1 - f) * lower.z + v * c.z))
             }
-            return [ab, th]
+            return [ab, th[0], th[1]]
         }
     }
 
+    /// Where each lung's pleural pressure is taken (left, right): the volume centroid of that side's
+    /// thoracic cavity, from the dome's level (midway between the costal margin and the xiphoid, as in
+    /// `contentMoments`) to the top, each section a half-ellipse. The pleural pressure that balances a
+    /// lung's recoil is its mean; the gradient is measured from there (oesophageal pressure is taken
+    /// at mid-lung). APPROXIMATE: the dome's curve and the heart's space are ignored.
+    func lungCentres() -> [(x: Double, y: Double, z: Double)] {
+        let a = anatomy, lo = 0.5 * (a.costalMargin + a.xiphoid), nz = 200
+        var v = 0.0, mx = 0.0, my = 0.0, mz = 0.0
+        for i in 0..<nz {
+            let z = lo + (Double(i) + 0.5) / Double(nz) * (a.top - lo)
+            let (ap, w) = a.base(z)
+            let area = Double.pi / 2 * w * ap / 2
+            v += area; mx += area * 4 * w / (3 * .pi); my += area * ap / 2; mz += area * z
+        }
+        return [(mx / v, my / v, mz / v), (-mx / v, my / v, mz / v)]
+    }
+
     /// The hydrostatic load on each coordinate (cmH2O·L per unit), gravity g in the body frame.
+    ///
+    /// The abdomen's field is measured from the origin: its pressure there is the incompressible
+    /// abdomen's multiplier, so any reference point gives the same answer. Each lung's field is measured
+    /// from that lung's centre (`lungCentres`): the lung's pleural pressure is set by its volume
+    /// (compliance), so a field taken from an arbitrary origin would add a false uniform pressure that
+    /// changes with posture. (Until 2026-12-06 it was taken from the origin, at the iliac crests and the
+    /// back: seated that sucked the lungs in by ~7.8 cmH2O, supine ~2.5, face down pushed them out by
+    /// ~2.5; found by an independent review.)
     public func hydrostaticLoad(gravity g: (x: Double, y: Double, z: Double), rules: GravityRules) -> [Double] {
-        contentMoments().map { m in
-            rules.abdominalGradient * (g.x * m[0].x + g.y * m[0].y + g.z * m[0].z)
-                + rules.pleuralGradient * (g.x * m[1].x + g.y * m[1].y + g.z * m[1].z)
+        let jth = [geometry.thorax(0), geometry.thorax(1)], c = lungCentres()
+        return contentMoments().enumerated().map { j, m in
+            var load = rules.abdominalGradient * (g.x * m[0].x + g.y * m[0].y + g.z * m[0].z)
+            for k in 0..<2 {
+                let r = (m[k + 1].x - c[k].x * jth[k][j], m[k + 1].y - c[k].y * jth[k][j], m[k + 1].z - c[k].z * jth[k][j])
+                load += rules.pleuralGradient * (g.x * r.0 + g.y * r.1 + g.z * r.2)
+            }
+            return load
         }
     }
 
@@ -267,10 +299,15 @@ extension SidedBody {
         var rhs = [Double](repeating: 0, count: n + 4)
         let load = hydrostaticLoad(gravity: g, rules: rules)
         for i in 0..<n { rhs[i] = load[i] }
-        let (ap, w) = anatomy.base(0.5 * (anatomy.xiphoid + anatomy.top))
-        let lungX = 4 * w / (3 * .pi)
-        let depth = [g.x * lungX + g.y * ap / 2, -g.x * lungX + g.y * ap / 2]  // left, right
-        rhs[n + 3] = mediastinalCompliance * rules.pleuralGradient * (depth[0] - depth[1])
+        // The mediastinum sits between the lungs (x = 0). Each lung's pleural pressure there is its mean
+        // plus the gradient from its centre: lying on one side the upper lung's pressure at the
+        // mediastinum is above its mean, the lower lung's below, so the mediastinum is pushed toward the
+        // floor until the floor lung's mean pleural pressure is higher and that lung smaller (Amano 2024).
+        // Until 2026-12-06 this term had the opposite sign. The heart's own weight beyond the gradient
+        // is not added (no source sizes it).
+        let c = lungCentres()
+        let gap = [-(g.x * c[0].x + g.y * c[0].y + g.z * c[0].z), -(g.x * c[1].x + g.y * c[1].y + g.z * c[1].z)]
+        rhs[n + 3] = mediastinalCompliance * rules.pleuralGradient * (gap[0] - gap[1])
         let x = multiply(invert(systemMatrix(flow: 0)), rhs)
         let q = Array(x[0..<n]), vm = x[n + 3]
         func dot(_ v: [Double]) -> Double { zip(v, q).reduce(0) { $0 + $1.0 * $1.1 } }

@@ -169,3 +169,35 @@ front belly (umbilicus region, forward), front upper chest (forward).
 ```
 
 Generated at commit 8ef38f7 (the commit that added this file; rerun the command after any rules change and keep the original table for the comparison).
+
+### Since 2026-12-06 (pleural field from each lung; passive flanks)
+
+The table above is kept as written, for the comparison. After the two fixes of 2026-12-06 (`docs/STATUS.md`), the same command gives:
+
+```
+Model predictions for the self-measurement plan (quiet breath 0.56 L; rules as of this commit).
+rc/ab: ribcage and belly shares of the breath (two bands, after an isovolume calibration).
+Markers (mm, outward): lateral lower ribs L/R (9th–10th rib level, z 13–18 / lower ribcage z 18–25),
+front belly (umbilicus region, forward), front upper chest (forward).
+
+     position                        rc/ab %    lat. lowest L/R  lat. lower L/R  belly fwd  chest fwd  lungs L/R mL
+  A  sitting upright                 55/45      0.94/0.94        0.91/0.91       2.51       2.74       280/280
+  S  standing                        56/44      0.87/0.87        0.92/0.92       2.26       2.87       280/280
+  B  sitting slumped                 44/56      1.21/1.21        0.85/0.85       4.18       2.17       280/280
+  C  sitting, lower back arched 15°  57/43      0.87/0.87        0.93/0.93       2.24       2.87       280/280
+  C2 sitting, mid-back arched 15°    60/40      0.69/0.69        0.81/0.81       2.10       2.99       280/280
+  D  sitting, side-bend left 20°     55/45      0.77/1.14        0.72/1.13       2.49       2.74       284/276
+  E  sitting, side-bend right 20°    55/45      1.14/0.77        1.13/0.72       2.49       2.74       276/284
+  F  sitting, turned left 30°        44/56      1.34/1.34        0.94/0.94       3.64       2.24       280/280
+  G  lying on the back, legs long    33/67      2.54/2.54        1.44/1.44       4.72       1.89       280/280
+  H  lying on the back, knees bent   31/69      2.28/2.28        1.36/1.36       5.01       1.78       280/280
+  I  lying on the right side         33/67      3.02/0.69        2.03/0.88       6.62       1.94       245/315
+  J  lying face down                 24/76      5.34/5.34        2.36/2.36       0.36       1.31       280/280
+  K  reclined 45°                    48/52      1.47/1.47        1.16/1.16       3.21       2.52       280/280
+
+  G vs H, front belly (mm forward): low (2–8 cm above the iliac crests) 3.37 → 4.14, high (10–16 cm) 4.39 → 4.18.
+
+  Before/after Example: sitting, lying, one foot standing: belly share scan → final-rest: no slow state 67.0 → 67.0; H2 (use loosens, gain 0.3, τ 5 min) 67.2 → 70.0.
+```
+
+The lateral wall at the lowest ribs moves more and the front of the belly less: the flanks are no longer held in. The contrasts keep their signs.

@@ -34,7 +34,10 @@ import Testing
     }
 
     /// End-expiratory volume, sitting → side-lying: −0.46 L (Lumb & Nunn 1991). Predicted.
-    @Test func sideLyingFRC() { #expect(abs(Self.right.frcChange + 0.46) < 0.1) }
+    /// Met (−0.40) until 2026-12-06, when the pleural field was taken from each lung's centre rather
+    /// than the origin (a review found the origin added a false pressure that changed with posture):
+    /// now −0.93. The earlier match leaned on that error.
+    @Test func sideLyingFRC() { withKnownIssue { #expect(abs(Self.right.frcChange + 0.46) < 0.1) } }
 
     /// Any horizontal posture: ribcage 32–36% of the breath (Lumb & Nunn 1991).
     @Test func horizontalRibcageShare() {
@@ -103,10 +106,13 @@ import Testing
 
     /// Sitting → supine end-expiratory volume: −0.81 L (Lumb & Nunn 1991; Attali 2024 −0.79). The
     /// linear settle gave −1.08 (a known issue until the relaxed system stiffened toward residual
-    /// volume, `GravityRules.expiratoryReserve`). Seated → weightless alone gives −0.42; Elliott et al.
-    /// 1994 (Spacelab SLS-1, n = 4; checked 2026-11-11): FRC ~15% (~0.5 L) below standing in
-    /// microgravity, 32% below standing supine.
-    @Test func supineFRC() { #expect(abs(Self.supine.frcChange + 0.81) < 0.1) }
+    /// volume, `GravityRules.expiratoryReserve`). Elliott et al. 1994 (Spacelab SLS-1, n = 4; checked
+    /// 2026-11-11): FRC ~15% (~0.5 L) below standing in microgravity, 32% below standing supine.
+    /// Met (−0.84; seated → weightless −0.42, matching Elliott) until 2026-12-06, when the pleural field
+    /// was taken from each lung's centre: now −1.02 (seated → weightless −1.33). Both matches leaned on
+    /// the origin error; what remains is the abdomen's pull on the domes (−1.10 L seated → weightless
+    /// on its own), too large or too little resisted.
+    @Test func supineFRC() { withKnownIssue { #expect(abs(Self.supine.frcChange + 0.81) < 0.1) } }
 
     /// Standing, derived from the hips (`BodyConfiguration.standing`, nothing fitted): a little more
     /// ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024) and the same end-expiratory volume

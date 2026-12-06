@@ -25,15 +25,36 @@ upper rib muscles' postural share), 45° and face down are held out.
 
 | | model | data |
 |---|---|---|
-| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 41.3/15.3/43.4; end-expiratory volume as sitting | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
+| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 41.1/15.3/43.6; end-expiratory volume as sitting | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
 | 45°, shares | 34.5/13.3/52.2 | Mendes men 31.0/14.3/55.4; LoMauro 2024 belly 52.0 |
-| supine, shares | 23.3/9.8/67.0 | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
-| side-lying, floor-side lung | 59.2% | 51–62% (Amano, Grant) |
-| side-lying, floor-side chest wall | moves less (224 vs 336 mL; 234 vs 326 before the front wall's halves could shift, 2026-11-26) | less, from the lower ribcage and belly (Nozoe 2014; sizes paywalled) |
-| sitting → supine, end-expiratory volume | −0.84 L | −0.81 L (Lumb & Nunn) |
-| sitting → side, end-expiratory volume | −0.40 L | −0.46 L |
-| face down, belly | 73.5% | **42.5% (LoMauro 2024): a known miss** |
+| supine, shares | 23.3/9.7/67.0 | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
+| side-lying, floor-side lung | 56.3% (59.2% before 2026-12-06) | 51–62% (Amano, Grant) |
+| side-lying, floor-side chest wall | moves less (214 vs 346 mL; 224 vs 336 before 2026-12-06; 234 vs 326 before the front wall's halves could shift, 2026-11-26) | less, from the lower ribcage and belly (Nozoe 2014; sizes paywalled) |
+| sitting → supine, end-expiratory volume | **−1.02 L: a known miss since 2026-12-06** (−0.84 before) | −0.81 L (Lumb & Nunn) |
+| sitting → side, end-expiratory volume | **−0.93 L: a known miss since 2026-12-06** (−0.40 before) | −0.46 L |
+| seated → weightless, end-expiratory volume | −1.33 L (−0.42 before 2026-12-06) | about −0.5 L (Elliott 1994, from standing) |
+| face down, end-expiratory volume | −0.75 L (+0.25 before 2026-12-06) | below sitting |
+| face down, belly | 75.7% | **42.5% (LoMauro 2024): a known miss** |
 | supine drive | diaphragm ×1.04, upper rib muscles ×0.62 | parasternals 0.90–0.95 (Wakode), scalenes about halved when inverted, diaphragm unchanged |
+
+**2026-12-06: the pleural field and the flanks.** An independent review found two errors, both fixed:
+
+- **The pleural pressure gradient was measured from the origin** (the iliac crests, at the back)
+  rather than from each lung. A lung's pleural pressure is set by its volume, so the offset acted as a
+  false uniform pressure that changed with posture. Seated it pulled the lungs in by about 7.8 cmH2O,
+  supine 2.5. Face down it pushed them out by 2.5. Each lung's field is now taken from its own volume
+  centroid. The term across the mediastinum had the opposite sign; it now moves the mediastinum toward
+  the floor, so at rest the floor lung is the smaller (Amano 2024).
+- **The flanks carried an inward phasic force** (about −0.4 cmH2O) that held them at the reference's
+  zero, even with the other muscles switched off. They now settle where the abdominal pressure and
+  their springs balance.
+
+The shares barely move (supine 23.3/9.8/67.0 → 23.3/9.7/67.0; side-lying floor-side lung 59 → 56%).
+The resting volumes move a lot, and the matches for sitting → supine, sitting → side and
+seated → weightless are lost: they had leaned on the error. What remains is the abdomen's pull on the
+domes: on its own it gives −1.10 L from seated to weightless, which is too large or too little
+resisted. Face down now rests below sitting instead of above it. The refit of contact stiffness and
+wall gain is flat (χ² 11.1 at 50 cmH2O/cm against 9.5 at the grid's edge, 200), so both are kept.
 
 ## The spine's shape (`breathstar stage4`)
 
