@@ -21,21 +21,22 @@ markers don't pin the shares, the volumes do. The lower ribcage stays ~1.2 SD lo
 ## Postures (`breathstar stage3`)
 
 One parameter set; supine and right side down are fitted (contact stiffness, belly-wall gain, the
-upper rib muscles' postural share), 45° and face down are held out.
+upper rib muscles' postural share), 45° and face down are held out. The relaxed diaphragm's compliance
+is fitted to the resting volumes (2026-12-06).
 
 | | model | data |
 |---|---|---|
-| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 41.1/15.3/43.6; end-expiratory volume as sitting | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
-| 45°, shares | 34.5/13.3/52.2 | Mendes men 31.0/14.3/55.4; LoMauro 2024 belly 52.0 |
-| supine, shares | 23.3/9.7/67.0 | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
-| side-lying, floor-side lung | 56.3% (59.2% before 2026-12-06) | 51–62% (Amano, Grant) |
-| side-lying, floor-side chest wall | moves less (214 vs 346 mL; 224 vs 336 before 2026-12-06; 234 vs 326 before the front wall's halves could shift, 2026-11-26) | less, from the lower ribcage and belly (Nozoe 2014; sizes paywalled) |
-| sitting → supine, end-expiratory volume | **−1.02 L: a known miss since 2026-12-06** (−0.84 before) | −0.81 L (Lumb & Nunn) |
-| sitting → side, end-expiratory volume | **−0.93 L: a known miss since 2026-12-06** (−0.40 before) | −0.46 L |
-| seated → weightless, end-expiratory volume | −1.33 L (−0.42 before 2026-12-06) | about −0.5 L (Elliott 1994, from standing) |
-| face down, end-expiratory volume | −0.75 L (+0.25 before 2026-12-06) | below sitting |
-| face down, belly | 75.7% | **42.5% (LoMauro 2024): a known miss** |
-| supine drive | diaphragm ×1.04, upper rib muscles ×0.62 | parasternals 0.90–0.95 (Wakode), scalenes about halved when inverted, diaphragm unchanged |
+| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 40.8/15.2/44.0; end-expiratory volume as sitting | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
+| 45°, shares | 36.1/13.5/50.4 (**belly just outside 2 SE of Mendes since 2026-12-06**; 34.5/13.3/52.2 before) | Mendes men 31.0/14.3/55.4; LoMauro 2024 belly 52.0 |
+| supine, shares | 24.3/9.4/66.3 (23.3/9.7/67.0 before 2026-12-06) | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
+| side-lying, floor-side lung | **50.5%, just below the range** (59.2% before 2026-12-06's fixes, 56.3% after the pleural fix alone) | 51–62% (Amano, Grant) |
+| side-lying, floor-side chest wall | moves less (213 vs 347 mL; 224 vs 336 before 2026-12-06; 234 vs 326 before the front wall's halves could shift, 2026-11-26) | less, from the lower ribcage and belly (Nozoe 2014; sizes paywalled) |
+| sitting → supine, end-expiratory volume | **−0.68 L, fitted; 0.13 short: a known miss** (−0.84 before 2026-12-06, −1.02 after the pleural fix alone) | −0.81 L (Lumb & Nunn) |
+| sitting → side, end-expiratory volume | −0.51 L, fitted (−0.40 before 2026-12-06, −0.93 after the pleural fix alone) | −0.46 L |
+| seated → weightless, end-expiratory volume | −0.55 L, fitted (−0.42 before 2026-12-06, −1.33 after the pleural fix alone) | about −0.5 L (Elliott 1994, from standing) |
+| face down, end-expiratory volume | −0.30 L (+0.25 before 2026-12-06) | below sitting |
+| face down, belly | 78.3% | **42.5% (LoMauro 2024): a known miss** |
+| supine drive | diaphragm ×1.11, upper rib muscles ×0.67 (**just above the 1.1 bound since 2026-12-06**; ×1.04 and ×0.62 before) | parasternals 0.90–0.95 (Wakode), scalenes about halved when inverted, diaphragm unchanged |
 
 **2026-12-06: the pleural field and the flanks.** An independent review found two errors, both fixed:
 
@@ -56,15 +57,38 @@ domes: on its own it gives −1.10 L from seated to weightless, which is too lar
 resisted. Face down now rests below sitting instead of above it. The refit of contact stiffness and
 wall gain is flat (χ² 11.1 at 50 cmH2O/cm against 9.5 at the grid's edge, 200), so both are kept.
 
+**2026-12-06, then: the relaxed diaphragm, fitted.** With the pleural fix alone the model's resting
+volumes keep the data's pattern: lying on a side changes them as little as weightlessness does, and
+weightless/supine is 0.67 against the data's 0.62. They are about 2.5× too large. The diaphragm's own
+passive compliance (1.0 L/cmH2O, assumed "slack") is the one stiffness that scales all three. Stiffer
+flanks, belly wall or lower ribs don't. It is now fitted, at the user's choice, to the three volumes by
+least squares: 0.07 L/cmH2O (sweep 0.05–0.12, flat from 0.06 to 0.08). The refit then moves the belly
+wall's gain from 0.04 to 0.12 /cmH2O (χ² 16.3 against 23.4 at 0.04). Contact stiffness is flat (18.0 at
+50 against 16.3 at the grid's edge, 200) and stays 50.
+
+What it costs, against the data (now known issues):
+- the floor-side lung, 50.5% against 51–62%;
+- 45°'s belly, 50.4% against 55.4 ± 2.4;
+- the supine drive, ×1.11 against the 1.1 bound;
+- face down's ribcage, 21.7%, below even the loose 22% floor.
+
+What it costs among the model's own assumptions:
+- the side-bend's crowded side no longer fills more;
+- lying on a side, the upper hemidiaphragm rises a little (+150 mL) instead of descending.
+
+Lying on the back, the belly wall comes out 2.9× softer than sitting (1.43× before). A middle value
+(0.15 with the old gain) would have kept the four data checks but fixed only supine. No source sizes
+the relaxed diaphragm's compliance.
+
 ## The spine's shape (`breathstar stage4`)
 
 | | model | data |
 |---|---|---|
-| slumped / upright ribcage volume | 0.80 | 0.86 (Hazaki & Okada) |
+| slumped / upright ribcage volume | 0.84 | 0.86 (Hazaki & Okada) |
 | rotation 30°: lateral motion at the axilla | less (1.81 → 1.49 mm) | less (sitting-posture study, n = 7) |
 | extension 15°: lateral motion at the 9th rib | less | **more (same study): a known miss** |
-| side-bend 20°: wall | the open side moves more (295 vs 265 mL) | no data |
-| side-bend 20°: lungs | the crowded side fills more (284 vs 276 mL) | no data |
+| side-bend 20°: wall | the open side moves more (293 vs 267 mL) | no data |
+| side-bend 20°: lungs | even (280 vs 280 mL) since 2026-12-06's fitted diaphragm; the crowded side filled more before (284 vs 276) | no data |
 
 ## Patients (`breathstar patients`)
 

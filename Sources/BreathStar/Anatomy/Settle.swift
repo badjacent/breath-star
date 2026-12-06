@@ -33,7 +33,7 @@ public struct GravityRules: Sendable {
     /// The support's tissue stiffness, cmH2O per cm of compression at full body weight. FITTED.
     public var contactStiffness = 50.0  // fitted: `breathstar stage3 --fit`
     /// Abdominal wall stiffening per cmH2O of extra hydrostatic load on it (Rule B on the wall). FITTED.
-    public var abdominalWallGain = 0.04  // fitted: `breathstar stage3 --fit` (0.08 on the markers-only seated base, 0.12 before the upright upper drive)
+    public var abdominalWallGain = 0.12  // fitted: `breathstar stage3 --fit` (0.04 before the fitted diaphragm of 2026-12-06; 0.08 on the markers-only seated base, 0.12 before the upright upper drive)
 
     /// Quiet breathing is regulated: the breathing centre sets the drive to deliver the ventilation
     /// the body needs, and resting needs differ little between resting postures (Sonpeayung 2019:

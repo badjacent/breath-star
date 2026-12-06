@@ -3,24 +3,28 @@
 As of 2026-12-06. All seven stages of the lesson plan
 (`docs/LESSON_ADAPTATION.md` §9) are built: configuration → body, the gravity rules, the spine's shape,
 lessons as data, slow-state hypotheses, and the viewer playing a lesson. Numbers are in
-`docs/RESULTS.md`. `swift test`: 143 tests, 7 known issues.
+`docs/RESULTS.md`. `swift test`: 143 tests, 12 known issues.
 
 ## Since 2026-11-11
 
 Fixes from an independent review (2026-12-06):
 
+- **The relaxed diaphragm is fitted** to the resting volumes (0.07 L/cmH2O; belly-wall gain refitted
+  0.04 → 0.12), after the pleural fix below left them ~2.5× too large. It trades the volumes for four
+  data checks (see Known issues). In a private lesson encoding, one side-difference verdict drops
+  from consistent (3 mL) to not represented (1 mL) (working log, private).
 - **The pleural field is taken from each lung's centre**, not from the origin at the iliac crests.
   The origin added a false uniform pleural pressure that changed with posture (seated −7.8 cmH2O,
   supine −2.5, face down +2.5). The mediastinum's term had the opposite sign; the floor lung is now the
   smaller at rest. The shares barely move; the resting volumes move a lot (see Known issues). Face
-  down now rests 0.75 L below sitting, not 0.25 L above. Tests: `Pleural`.
+  down now rests below sitting, not 0.25 L above. Tests: `Pleural`.
 - **The flanks carry no phasic muscle force.** The calibration had held them at zero with an inward
   force of about −0.4 cmH2O that also survived switching the other muscles off. They now settle
   passively. The lateral wall at the lowest ribs moves more (sitting 0.80 → 0.94 mm) and the front of
   the belly less (3.04 → 2.51 mm). The self-measurement plan's predictions moved; its original table is
   kept and a new one is added.
-- **Lesson verdicts are unchanged.** In the built-in example, "lifted lightly, the belly takes back
-  what the brace took" now holds by 0.2 points (41.5 vs 41.3%; it was 1.6).
+- **Lesson verdicts** keep their direction. In the built-in example, "lifted lightly, the belly takes
+  back what the brace took" now holds by 0.3 points (43.3 vs 43.0%; it was 1.6).
 
 Model changes (each keeps seated and supine unchanged):
 
@@ -63,14 +67,21 @@ Viewer additions (`breathstar viewer`; display only, the mechanics are unchanged
 - **Playback**: random timing variation per breath (made up, off by default), and the blur in its own
   window for a second display.
 
-## Known issues (the 7 `withKnownIssue` checks)
+## Known issues (the 12 `withKnownIssue` checks)
 
-- **Resting volumes** (`supineFRC`, `sideLyingFRC`; since 2026-12-06). Sitting → supine is −1.02 L
-  (data −0.81), sitting → side −0.93 L (data −0.46), seated → weightless −1.33 L (Elliott 1994: about
-  −0.5). All three were met until the pleural field's origin error was fixed (see below and
-  `docs/RESULTS.md`): the matches leaned on it. The abdomen's pull on the domes alone gives −1.10 L
-  seated → weightless. Either that pull is too large or the system resists it too little.
-- **Face down** (`proneRibcageShare`, two checks): the belly takes 76% of the breath; LoMauro 2024
+- **The relaxed diaphragm's fit and its costs** (2026-12-06). After the pleural fix the resting
+  volumes were ~2.5× too large. The diaphragm's passive compliance is now fitted to them (0.07 L/cmH2O,
+  was an assumed 1.0), with the belly wall's gain refitted (0.12). Sitting → side (−0.51 L) and
+  seated → weightless (−0.55) now match. Sitting → supine is −0.68 against −0.81 (`supineFRC`): the
+  three can't all be met, because their ratios are the model's. Checks the fit broke:
+  - the floor-side lung, 50.5% against 51–62% (`floorLungPredicted`);
+  - the upper hemidiaphragm lying on a side now rises (+150 mL) instead of descending (same test);
+  - 45°'s belly, 50.4% against Mendes 55.4 ± 2.4 (`reclinedHeldOut`);
+  - the supine drive, ×1.11 against the 1.1 bound (`quietBreathHeldDrivePredicted`);
+  - the side-bend's crowded side no longer fills more (`sideBendLungs`; an assumed claim, not data).
+
+  Details are in `docs/RESULTS.md`.
+- **Face down** (`proneRibcageShare`, three checks): the belly takes 78% of the breath, and the ribcage 21.7% (below even the loose 22% floor since 2026-12-06); LoMauro 2024
   measured 42.5%. The floor holds the chest back more than the belly, and the breath escapes through
   the flanks. See "Weight bearing" below.
 - **45°'s path** (`reclinedHeldOut`): the shares at 45° match the data, but the belly is only 33%

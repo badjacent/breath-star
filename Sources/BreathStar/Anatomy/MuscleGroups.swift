@@ -177,10 +177,20 @@ extension A2MuscleGroup {
     public static let lowerBandStiffness = 2.5
     public static let costalArch = 5.0
 
-    /// The default passive properties for a muscle-group body: A2Passive with the fitted costal arch.
+    /// The relaxed diaphragm's passive compliance, L/cmH2O. FITTED (2026-12-06) to the resting volumes:
+    /// sitting → supine −0.81 L and → side −0.46 L (Lumb & Nunn 1991), seated → weightless about
+    /// −0.5 L (Elliott 1994). A2Passive's 1.0 ("slack", assumed) let gravity's pull through the belly
+    /// move the domes ~2.5× too far once the pleural field was measured from each lung (sweep
+    /// 0.05–0.12, least squares at 0.07; flat from 0.06 to 0.08). It costs the supine shares: they move
+    /// chestward (23.3/9.7/67.0 → 24.3/9.4/66.3 after the wall gain's refit). No source sizes it.
+    public static let diaphragmCompliance = 0.07
+
+    /// The default passive properties for a muscle-group body: A2Passive with the fitted costal arch
+    /// and the fitted relaxed diaphragm.
     public static var defaultPassive: A2Passive {
         var p = A2Passive()
         p.sternalCoupling = costalArch
+        p.diaphragmCompliance = diaphragmCompliance
         return p
     }
 }
