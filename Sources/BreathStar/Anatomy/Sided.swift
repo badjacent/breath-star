@@ -493,10 +493,11 @@ public struct SidedBody: Sendable {
     }
 
     /// Calibrate on a reference end-inspiratory state, as A2.calibrate: the abdominal muscles are
-    /// relaxed (no force on the front bulge), which fixes the abdominal pressure; every other
-    /// coordinate's force is what equilibrium requires (the flanks' is an effective restraint of
-    /// the lateral abdominal wall: A2 tied the flank to the front instead). With a symmetric
-    /// reference this reproduces A2's static breath exactly.
+    /// relaxed (no force on the front bulge), which fixes the abdominal pressure; the flanks have no
+    /// force either and settle where the abdominal pressure and their springs balance; every other
+    /// coordinate's force is what equilibrium requires. (Until 2026-12-06 the flanks' force held them
+    /// at the reference's zero, a stand-in for A2 tying the flank to the front; it acted as an inward
+    /// phasic muscle force.)
     /// The default pleural pressure transmission across the mediastinum: Hubmayr & Margulies 1992,
     /// baboons 0.5 ± 0.1 (the primate value; dogs 0.7). nil in `calibrate`/`from` = rigid.
     public static let mediastinalTransmission = 0.5
