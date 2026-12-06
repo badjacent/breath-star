@@ -20,7 +20,7 @@ Swift 6, macOS 14 or later. No dependencies.
 
 ```sh
 swift build -c release
-swift test                                   # 134 tests, about 30 s (known issues: see docs/STATUS.md)
+swift test                                   # 139 tests, about 30 s (known issues: see docs/STATUS.md)
 
 .build/release/breathstar stage3             # the postures with data: seated, 45°, supine, side, face down
 .build/release/breathstar stage4             # the spine's shape: side-bend, slump, extension, rotation
@@ -50,6 +50,9 @@ every command.
 - **Lessons (stages 5–7):** a lesson is a JSON file of steps (`docs/LESSON_ADAPTATION.md`,
   `Sources/BreathStar/Anatomy/LessonFile.swift`); slow changes over a lesson are switchable
   hypotheses, off by default; the viewer plays a lesson step by step.
+- **Viewer:** every posture and case as a scrubbable breath, drawn as a blur on the trunk. It can be
+  lit by volume or by what can be felt (stretch, push against the tissue, effort, floor pressure). It
+  can also show two cases side by side or their difference. Made-up cases are labelled as such.
 
 ## Documents
 

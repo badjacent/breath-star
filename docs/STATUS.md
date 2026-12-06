@@ -1,8 +1,52 @@
 # Status
 
-As of 2026-11-11. All seven stages of the lesson plan (`docs/LESSON_ADAPTATION.md` §9) are built:
-configuration → body, the gravity rules, the spine's shape, lessons as data, slow-state hypotheses,
-and the viewer playing a lesson. Numbers are in `docs/RESULTS.md`.
+As of 2026-12-06 (last code change 2026-11-27). All seven stages of the lesson plan
+(`docs/LESSON_ADAPTATION.md` §9) are built: configuration → body, the gravity rules, the spine's shape,
+lessons as data, slow-state hypotheses, and the viewer playing a lesson. Numbers are in
+`docs/RESULTS.md`. `swift test`: 139 tests, 5 known issues.
+
+## Since 2026-11-11
+
+Model changes (each keeps seated and supine unchanged):
+
+- **Flank tone restrains the side wall** (2026-11-24). The flank coordinate is only the flank's own
+  bulge beyond what the front and costal margin carry, near zero in a quiet breath, so holding a
+  flank used to change nothing. A held flank (factor f > 1) now adds a spring of (f − 1) × that side's
+  lower-rib spring on the lateral wall's mean outward motion. The sizing is ASSUMED. Softening (f < 1)
+  still acts on the bulge only. Test: `FlankTone`.
+- **Sided front abdominal wall** (2026-11-26). The front wall was one coordinate for both halves. Its
+  halves now shift with the flanks' difference (`abdomenFrontShift`, factor 1, ASSUMED, resisted like
+  the wall). The shift is zero when the flanks move together. Lying on the right side, the floor side's
+  chest-wall share goes from 41.9% to 40.1%. Test: `FrontShift`.
+
+Viewer additions (`breathstar viewer`; display only, the mechanics are unchanged):
+
+- **What can be felt** (2026-11-27, `Sources/BreathStarCLI/Felt.swift`). The body senses no volume, so
+  the blur can be lit by four other fields on the trunk surface:
+  - *stretch*: the wall's area strain;
+  - *push*: the tissue's elastic force, as a surface pressure by virtual work;
+  - *effort*: the muscles' drive plus what held regions resist;
+  - *floor*: each contact's pressure, in cmH2O.
+
+  The stiffness is split into tissue, contact and tone by regenerating the configuration without tone
+  and without contacts. "Add the resting load" adds the posture's resting strain (the weight's settle,
+  the spine's bend, or the side-lying arc) and the trunk's weight on the floor (35 kg, ASSUMED).
+  Lying on the right side against lying on the back, near the top of the breath, the floor side's
+  share is: stretch 42% (58% with the resting load), push 47%, effort 50%. The breath changes floor
+  pressure by a few cmH2O against about 110 resting. The springs are linear: real tissue stiffens as it
+  stretches, which these fields can't show. Test: `FeltTests` (it also pins the surface units: cm for
+  `surfaceDisplacement`, mm for `sectorMotion`).
+- **Compare and difference** (2026-11-27). A second blur of another posture and case at the same point
+  in the breath, or the point-by-point difference (orange: more in the first; blue: more in the
+  comparison).
+- **A felt-pattern case lying on the right side** (2026-11-26). It is made up, not a prediction: it
+  blends two held bodies over inspiration, so the floor side opens first and then the upper side takes
+  more. It is labelled as made up in the viewer.
+- **Standing on the right leg** (2026-11-24). Shape and tone are ASSUMED from single-leg-stance studies
+  (a lean toward the stance leg, the stance-side flank held lightly); no study measures breathing on one
+  leg. Cases: the lean only, the flank held, and a made-up diagonal hold.
+- **Playback**: random timing variation per breath (made up, off by default), and the blur in its own
+  window for a second display.
 
 ## Known issues (the 5 `withKnownIssue` checks)
 
@@ -40,7 +84,9 @@ and the viewer playing a lesson. Numbers are in `docs/RESULTS.md`.
   upright". Human surface EMG (30 young women, LITERATURE pass 18) finds intercostal and diaphragm
   activity lower prone than supine, so the loss applies face down too, and removing it is not the
   way to fix face down: the answer has to be mechanical.
-- **Unsourced sizes:** the tone factors (held ×5, light ×1.5, softened ×0.7), the belly wall's
+- **Unsourced sizes:** the tone factors (held ×5, light ×1.5, softened ×0.7), the flank tone's
+  spring and the front wall's shift (see above), the trunk's weight on the
+  floor (35 kg), the belly wall's
   bulge peak with the knees bent, the bend's dome coupling (0.5), the wall's bend gain, the slow-state hypotheses' sizes (respiratory
   thixotropy is real but measured as volume after-effects lasting a few breaths, not stiffness
   over minutes: LITERATURE pass 15), and every angle in a lesson encoding.
@@ -53,6 +99,11 @@ and the viewer playing a lesson. Numbers are in `docs/RESULTS.md`.
   whole lower band, front included, needs a very weak arch. Kouyama's hands went from the front to
   the sides, and how the pressure was spread under them isn't reported. Sizes are ~2× too large (the
   nonlinearity below resting volume).
+- **Side-lying asymmetry.** Lying on one side, the model's wall motion splits about 40/60
+  (floor side/upper side) and the floor-side lung takes about 60% of the air. The floor pins the floor
+  side's lateral wall and the floor-side hemidiaphragm does most of the work. Stiffer floors and holds
+  don't widen the split much. Nozoe 2014 reports less motion on the floor side, but its sizes are in
+  the paywalled full text, so nothing says whether the split should be larger.
 - **Not modelled:** the pelvic floor, a posterior abdominal wall, the head and neck, pelvic rocking.
 
 ## Next
