@@ -56,8 +56,10 @@ sternum and glides slowly and continuously upward.
   - **The disc** (at the user's request): a small disc, σ = 0.15 × (1.5 + 0.9 × depth) cm (first a quarter of the lamp-era width, then 60% of that diameter), whose profile is
     min(1, 1.6·Gaussian), so its centre caps out flat to about σ. Its brightness scales with the breath
     light around it: (|motion| / reference peak)^γ, averaged with weights L⁴ over the front surface,
-    × 2.2 × "inner glow", capped at 0.9. It swells with each in-breath and nearly vanishes at the end
-    of breathing out, and the cloud thickens at the same time, so the two partly cancel. That is kept
+    × 2.2 × "inner glow", capped at 0.9 × min(1, inner glow / 0.5). The displayed brightness is
+    cap × (0.6 + 0.4 × that / cap), so it dims by at most 40% at the end of breathing out and never goes out
+    (at the user's request; it first went 0.02 → 0.79 → 0.01). The cloud thickens as the breath fills,
+    so the two partly cancel. That is kept
     on purpose, to see how it reads.
   - The extinction per cm of depth, EXT and the halo shape are made up and set by eye. Nothing is fitted.
 - **Glide.** Continuous, N breaths from the xiphoid to the top of the sternum ("glide", default 12),
