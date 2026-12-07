@@ -24,7 +24,7 @@ sternum and glides slowly and continuously upward.
 | Each surface point's 3D rest position, used for distances to the attention point | **model geometry** (`y` added to the surface data) |
 | The attention point, its path (xiphoid → 1 cm below the top of the ribcage), its pace and depth | **made up** |
 | The lamp falloff 1/(d² + 1.5²) and the "elsewhere" floor | **made up** |
-| The inner object: its glow, its colour by depth, and the veil (opacity of the breath light over it) | **made up** |
+| The inner disc ("moon"): its size, brightness, the cloud's extinction and halo, the reddening | **made up** |
 | The drawn head, neck, shoulders, arms and hips; the mirror view; the sway | **made up** (not modelled, no light) |
 
 ## How it works
@@ -38,20 +38,28 @@ sternum and glides slowly and continuously upward.
   a shallow point lights a tight patch, and a deeper one lights a wider, softer area. Because it is a
   1/d² falloff and not a Gaussian, depth changes the width: with a Gaussian in 3D distance, the
   normalised lateral profile would not depend on depth at all.
-- **Depth through occlusion and colour** (the user's suggestion, 2026-12-07). The breath light is
-  additive, and added light cannot say what is in front of what. So the attended place is drawn as
-  an object in its own layer beneath the breath light. The breath light is a partly opaque veil:
-  each cell's brightness × "veil" is its opacity. The object shows through where the breath is quiet
-  and is covered where the breath is bright, so it is veiled at full breath and clearest at the end
-  of breathing out. Its colour goes from warm white just behind the wall to amber, then red, deeper
-  in, as light seen through tissue does.
-- **The inner object** (revised 2026-12-07, at the user's request): a small disc, σ = (1.5 + 0.9 × depth)/4 cm,
-  a quarter of the first version's width. Its profile is min(1, 1.6·Gaussian), so the centre caps out flat
-  out to about σ. Its brightness scales with the breath light around it: the breath light's
-  brightness, (|motion| / reference peak)^γ, averaged with weights L⁴ (the lamp falloff, sharpened) over the
-  front surface, × 2 × "inner glow", capped at 0.95. So it swells with each in-breath and nearly vanishes at
-  the end of breathing out. In the seated reference, with the point about 7 cm above the xiphoid, its peak goes
-  0.02 → 0.79 → 0.01 over the breath.
+- **Depth: a moon seen through a cloud** (the user's ideas, 2026-12-07). The breath light is additive,
+  and added light cannot say what is in front of what. So the attended place is a disc in its own layer
+  behind the breath light, and the breath light is a cloud in front of it. This is the standard model
+  of a light source seen through a thin scattering layer:
+  - **Extinction (Beer–Lambert):** the disc is dimmed by exp(−τ_c). The optical depth is
+    τ_c = (cloud × the cell's breath brightness + 0.05 × depth in cm) × EXT_c, with
+    EXT = (0.75, 0.92, 1.15) for red, green and blue. Blue is taken out more, so a deeper point or a
+    fuller breath reddens the disc.
+  - **Forward scattering:** the light taken out comes back as a halo round the disc: × (1 − exp(−τ)) ×
+    "halo", as a Gaussian of σ = 2 × the disc's σ + 0.2 × depth (cm). That is the disc blurred wide,
+    evaluated directly.
+  - **The result:** a thin cloud gives a crisp disc and a faint halo; a thick one gives a dim disc in a
+    larger glow. A first version (veil: a linear opacity, no halo) only hid the disc. A real moon
+    lights the whole cloud, which swamped the breath, so at the user's request the defaults are toned
+    down: halo 1.5, its width as above (first 3σ + 0.4 × depth), and the disc's brightness capped at 0.9.
+  - **The disc** (at the user's request): a small disc, σ = (1.5 + 0.9 × depth)/4 cm, whose profile is
+    min(1, 1.6·Gaussian), so its centre caps out flat to about σ. Its brightness scales with the breath
+    light around it: (|motion| / reference peak)^γ, averaged with weights L⁴ over the front surface,
+    × 2.2 × "inner glow", capped at 0.9. It swells with each in-breath and nearly vanishes at the end
+    of breathing out, and the cloud thickens at the same time, so the two partly cancel. That is kept
+    on purpose, to see how it reads.
+  - The extinction per cm of depth, EXT and the halo shape are made up and set by eye. Nothing is fitted.
 - **Glide.** Continuous, N breaths from the xiphoid to the top of the sternum ("glide", default 12),
   then a one-breath fade at the top, and it starts again. It is driven by the playback clock, so
   pause and speed apply. "Where I click" holds it at a clicked point instead.
@@ -72,7 +80,7 @@ screen, seated, at the viewer's 1× pace.
 - **Ownership** (0–10, "this is my torso"): mirror on versus off; the figure on versus off.
 - **Localisation:** while the attention rests in or glides through a place, is that place felt more
   than with Attention off?
-- **Depth:** does the inner object read as inside? Compare veil 0 (no in front or behind) with the
+- **Depth:** does the inner object read as inside? Compare cloud 0 (no in front or behind) with the
   default, and shallow with deep.
 - **Entrainment:** does the watcher's breath follow the figure's, or fight it?
 - **Control:** put the attention ("where I click") where the model barely moves. If it is felt

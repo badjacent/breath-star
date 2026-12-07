@@ -132,7 +132,8 @@ let viewerHTML = #"""
     <label title="breaths for one glide from the bottom of the sternum to its top; then one breath to fade, and it starts again">glide <input type="range" id="asweep" min="4" max="30" step="1" value="12"> <span id="asweepv">12 breaths</span></label>
     <label title="how much of the breath still shows away from the attention: 0 dark, 1 no dimming">elsewhere <input type="range" id="afloor" min="0" max="1" step="0.05" value="0.15"></label>
     <label title="a warm glow at the attention point, as if seen through the skin; wider the deeper it is">inner glow <input type="range" id="aglow" min="0" max="1" step="0.05" value="0.5"></label>
-    <label title="how opaque the breath light is over the inner object: 0 they simply add (no in front or behind); 1 a bright breath covers it">veil <input type="range" id="aveil" min="0" max="1" step="0.05" value="0.45"></label>
+    <label title="how thick a cloud the breath light makes over the disc (optical depth per unit of breath brightness): 0 no cloud">cloud <input type="range" id="aveil" min="0" max="4" step="0.1" value="1"></label>
+    <label title="how much of the light the cloud takes out comes back as a glow round the disc (forward scattering)">halo <input type="range" id="ahalo" min="0" max="8" step="0.1" value="1.5"></label>
     <label title="your left on the screen's left, as in a mirror (otherwise a person facing you)"><input type="checkbox" id="amirror" checked> mirror</label>
     <label title="a drawn head, neck, shoulders, arms and hips: not modelled, no light"><input type="checkbox" id="afigure" checked> figure</label>
     <label title="a slow turn of a few degrees, so the inner point shifts against the surface as something inside would (made up)"><input type="checkbox" id="asway"> sway</label>
@@ -153,7 +154,7 @@ let viewerHTML = #"""
      scaled by the map's stretch, so brightness still means motion per area. <b>Radial</b> (an alternative to compare): the breath as expansion from a centre low in the belly (centre height in cm above the iliac crests), the pelvis and the top of the ribcage as the poles; each height row becomes an arc whose ring area follows its room, across the row becomes the angle round it. Below about 6 cm the trunk barely moves, so a low centre leaves the lower half dark. Lying on the side, the oval shows the light
      without the posture's arc or the floor.</p>
 
-  <p class="note"><b>Attention</b> (a first step toward a "virtual massage"; docs/ATTENTION.md): made up, not the model. A point inside the trunk acts as a lamp: each surface point's light is the model's breath times floor + (1 − floor)·L, where L falls off as 1/(distance² + 1.5²), normalised to 1 at the nearest point. So a point just behind the wall lights a tight patch, and a deeper one lights a wider, softer area. The inner glow is the attended place itself: a small disc (σ = (1.5 + 0.9 × depth)/4 cm) with a flat, capped centre, whose brightness follows the breath light around it (lamp-weighted, so it fades at the end of breathing out), drawn beneath the breath light: the breath light is a partly opaque veil over it ("veil": each point's brightness is its opacity), so in front and behind can be told apart, which added light cannot do. Its colour goes from warm white just behind the wall to amber, then red, deeper in. The breath pattern is the model's; where the lamp is, its path, its pace, the inner glow, the sway and the drawn head, arms and hips are not. The glide moves continuously up the sternum, from the xiphoid to 1 cm below the top of the ribcage, then fades over one breath and starts again. "Where I click" holds the lamp at the clicked point on the front (the figure's own left is on your left with "mirror" on).</p>
+  <p class="note"><b>Attention</b> (a first step toward a "virtual massage"; docs/ATTENTION.md): made up, not the model. A point inside the trunk acts as a lamp: each surface point's light is the model's breath times floor + (1 − floor)·L, where L falls off as 1/(distance² + 1.5²), normalised to 1 at the nearest point. So a point just behind the wall lights a tight patch, and a deeper one lights a wider, softer area. The inner glow is the attended place itself, a moon seen through a cloud: a small disc (σ = (1.5 + 0.9 × depth)/4 cm) with a flat, capped centre, whose brightness follows the breath light around it (so it fades at the end of breathing out). The breath light is the cloud in front of it. The disc is dimmed by exp(−τ), with optical depth τ = cloud × the breath's brightness there + 0.05 per cm of depth (blue taken out more than red, so depth and a thick breath redden it), and the light taken out comes back as a soft halo round it (forward scattering, × "halo"). Unlike added light, this tells in front from behind. All of it is made up. "Where I click" holds the lamp at the clicked point on the front (the figure's own left is on your left with "mirror" on).</p>
   <p class="note">Playback: 1× is half the breath's real pace (one breath every 7.5 s); "real time" plays it as modelled (16 breaths a minute). The felt container's defaults are the Breath Star look the user chose on 2026-11-10 (round, room fully by breath, a 9 cm glow at 0.6, no outline); "earlier settings" restores the oval chosen before (height/width 1.25, wider low 0.1, outline, no glow). Space plays or pauses; ← → step one frame. Alternative model variants (seated reference only): 12 variants with the
      assumed numbers and the marker means redrawn, refitted and recalibrated (<code>breathstar uncertainty</code>),
      at the reference breath's current fraction of its peak, on the reference's resting shape. Where they spread, the
@@ -669,6 +670,7 @@ function channel(surf, B, f, chan) {
 function accumulate(f, mag, width, chan, gamma, ref, over) {
   for (const a of acc) a.fill(0);
   for (const a of accIn) a.fill(0);
+  inner = null;
   const surf = posture.surface, wave = !inRef && !over && $("bwave").value !== "off";
   const vals = over ? over(f) : wave ? waveValues(surf, f, ref.m) : channel(surf, surf.bases[width], f, chan);
   const unc = $("bunc").checked && surf.uncertainty;
@@ -705,16 +707,17 @@ function accumulate(f, mag, width, chan, gamma, ref, over) {
     // out), coloured by depth: warm white just behind the wall, amber then red deeper (as light seen through
     // tissue). It breathes with the breath light around it: its brightness is the lamp-weighted breath light
     // there, (|motion| / reference peak)^γ, × "inner glow". It goes in its own layer, beneath the breath
-    // light, which veils it (blurPanel).
+    // light, the cloud in front of it (blurPanel).
     let num = 0, den = 0;
     for (let j = 0; j < n; j++) if (!surf.back[j]) { const L = lampW.L[j] ** 4; num += L * Math.abs(vals[j]); den += L; }
     const local = den > 0 ? Math.pow(num / den / ref.m, gamma) : 0;
-    const b = Math.min(0.95, 2 * +$("aglow").value * local) * at.fade;
+    const b = Math.min(0.9, 2.2 * +$("aglow").value * local) * at.fade;
     if (b > 0) {
       const sig = (1.5 + 0.9 * at.depth) / 4, P = -Math.log(1 - b) / ref.E;
       const [hx, hz] = toDisplay(at.x * ct + at.y * st, at.z);
-      const t = Math.max(0, Math.min(1, (+$("adepth").value - 0.05) / 0.45)), col = ANEAR.map((v, c) => v + t * (AFAR[c] - v));
-      const cx = (hx - X0) / CELL, cz = (ZTOP - hz) / CELL, sc = sig / CELL, R = Math.ceil(3 * sc) + 1;
+      const cx = (hx - X0) / CELL, cz = (ZTOP - hz) / CELL;
+      const col = MOON; inner = { depth: at.depth, sigma: sig, cx, cz };
+      const sc = sig / CELL, R = Math.ceil(3 * sc) + 1;
       for (let dz = -R; dz <= R; dz++) for (let dxx = -R; dxx <= R; dxx++) {
         const ix = Math.round(cx) + dxx, iz = Math.round(cz) + dz;
         if (ix < 0 || ix >= GW || iz < 0 || iz >= GH) continue;
@@ -748,7 +751,22 @@ function glow() {
   }
 }
 // ---- Attention (made up, not the model): a lamp inside the trunk that the breath shows through ----
-const ANEAR = [1.0, 0.88, 0.66], AFAR = [0.95, 0.30, 0.16];   // the inner object's colour, just behind the wall → deep
+// The inner object is a moon seen through a cloud (the breath light). Its own colour is a warm white; the
+// cloud and the tissue in front of it redden it, because blue is taken out more than red (EXT, per channel).
+const MOON = [1.0, 0.93, 0.82], EXT = [0.75, 0.92, 1.15], TISSUE = 0.05;   // TISSUE: optical depth per cm of depth (made up)
+let inner = null;   // the attention disc drawn this frame: { depth (cm), sigma (cm) }, or null
+const haloBuf = [new Float32Array(GW * GH), new Float32Array(GW * GH), new Float32Array(GW * GH)];
+// The halo: the disc blurred wide. The disc is small and round, so that is very nearly a Gaussian of the
+// combined width centred on it, holding the disc's whole light; evaluated directly (a 50-cell convolution is slow).
+function haloInto(sigmaCells) {
+  const tot = [0, 0, 0];
+  for (let c = 0; c < 3; c++) for (let k = 0; k < GW * GH; k++) tot[c] += accIn[c][k];
+  const S = Math.sqrt(sigmaCells * sigmaCells + (inner.sigma / CELL) ** 2), norm = 1 / (2 * Math.PI * S * S);
+  for (let z = 0; z < GH; z++) for (let x = 0; x < GW; x++) {
+    const g = norm * Math.exp(-((x - inner.cx) ** 2 + (z - inner.cz) ** 2) / (2 * S * S)), k = z * GW + x;
+    haloBuf[0][k] = g * tot[0]; haloBuf[1][k] = g * tot[1]; haloBuf[2][k] = g * tot[2];
+  }
+}
 let aclock = 0, aclick = null;   // aclock: model seconds of playback since the page opened
 function attnOn() { return $("aon").checked; }
 const halfDepthCache = {};
@@ -895,15 +913,24 @@ function renderBlur(f, mag) {
   }
 }
 function blurPanel(f, mag, BCX, ref, label) {
-  // The breath light is a veil over the inner object: each cell's own brightness is its opacity (× "veil"),
-  // so the object shows through where the breath is quiet and is covered where it is bright; then the two
-  // are screened together. Without attention accIn is empty and this is the plain tone map.
-  const d = img.data, veil = attnOn() ? +$("aveil").value : 0;
+  // The moon through a cloud: the breath light is the cloud, the attention disc the moon behind it. Optical
+  // depth per cell τ_c = (cloud × the cell's breath brightness + TISSUE × depth) × EXT_c. What reaches the eye
+  // is the disc dimmed by exp(−τ) (extinction, Beer–Lambert), plus the light the cloud took out, scattered
+  // slightly forward into a halo round the disc: the disc blurred wide (σ = 3 × its own + 0.4 × depth), ×
+  // (1 − exp(−τ)) × "halo". Thin cloud: a crisp disc, a faint halo; thick: a dim disc in a larger glow. Then
+  // the cloud's own light and the moon are screened together. Without attention this is the plain tone map.
+  const d = img.data, cloud = +$("aveil").value, halo = +$("ahalo").value, mo = !!inner;
+  if (mo) haloInto((2 * inner.sigma + 0.2 * inner.depth) / CELL);
+  const tissue = mo ? TISSUE * inner.depth : 0;
   for (let k = 0; k < GW * GH; k++) {
     const s0 = 1 - Math.exp(-ref.E * acc[0][k]), s1 = 1 - Math.exp(-ref.E * acc[1][k]), s2 = 1 - Math.exp(-ref.E * acc[2][k]);
-    const through = 1 - veil * Math.max(s0, s1, s2), sv = [s0, s1, s2];
+    const sv = [s0, s1, s2], tau0 = cloud * Math.max(s0, s1, s2) + tissue;
     for (let c = 0; c < 3; c++) {
-      const i = (1 - Math.exp(-ref.E * accIn[c][k])) * through;
+      let i = 0;
+      if (mo) {
+        const T = Math.exp(-tau0 * EXT[c]);
+        i = 1 - Math.exp(-ref.E * (accIn[c][k] * T + halo * haloBuf[c][k] * (1 - T)));
+      }
       d[4 * k + c] = BG[c] + (255 - BG[c]) * (1 - (1 - sv[c]) * (1 - i));
     }
     d[4 * k + 3] = 255;
@@ -1026,7 +1053,7 @@ $("aon").onchange = () => {
   render();
 };
 for (const id of ["apath", "amirror", "afigure", "asway"]) $(id).onchange = render;
-for (const id of ["adepth", "afloor", "aglow", "aveil"]) $(id).addEventListener("input", render);
+for (const id of ["adepth", "afloor", "aglow", "aveil", "ahalo"]) $(id).addEventListener("input", render);
 $("asweep").addEventListener("input", () => { $("asweepv").textContent = $("asweep").value + " breaths"; render(); });
 BC.addEventListener("click", e => {
   if (!attnOn()) return;
