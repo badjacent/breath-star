@@ -125,6 +125,19 @@ let viewerHTML = #"""
     <label>case <select id="ccase"></select></label>
     <label title="the second blur shows this case minus the comparison, point by point, scaled so the largest difference over the breath is full brightness: orange where the first moves further out (or less in), blue where the comparison does"><input type="checkbox" id="cdelta"> show the difference instead</label>
   </div>
+  <div class="controls" id="attnbar">
+    <label title="made up, not the model: a lamp inside the trunk. Where it is, the model's breath shows; elsewhere it dims. Turning it on sets the body outline, a mirror view and a softer glow."><input type="checkbox" id="aon"> <b>Attention</b> (made up)</label>
+    <label>path <select id="apath"><option value="sternum">up the sternum (glide)</option><option value="click">where I click</option></select></label>
+    <label title="how far in from the front wall, as a share of the trunk's depth at that height">depth <input type="range" id="adepth" min="0.05" max="0.5" step="0.01" value="0.33"> <span id="adepthv"></span></label>
+    <label title="breaths for one glide from the bottom of the sternum to its top; then one breath to fade, and it starts again">glide <input type="range" id="asweep" min="4" max="30" step="1" value="12"> <span id="asweepv">12 breaths</span></label>
+    <label title="how much of the breath still shows away from the attention: 0 dark, 1 no dimming">elsewhere <input type="range" id="afloor" min="0" max="1" step="0.05" value="0.15"></label>
+    <label title="a warm glow at the attention point, as if seen through the skin; wider the deeper it is">inner glow <input type="range" id="aglow" min="0" max="1" step="0.05" value="0.5"></label>
+    <label title="how opaque the breath light is over the inner object: 0 they simply add (no in front or behind); 1 a bright breath covers it">veil <input type="range" id="aveil" min="0" max="1" step="0.05" value="0.45"></label>
+    <label title="your left on the screen's left, as in a mirror (otherwise a person facing you)"><input type="checkbox" id="amirror" checked> mirror</label>
+    <label title="a drawn head, neck, shoulders, arms and hips: not modelled, no light"><input type="checkbox" id="afigure" checked> figure</label>
+    <label title="a slow turn of a few degrees, so the inner point shifts against the surface as something inside would (made up)"><input type="checkbox" id="asway"> sway</label>
+    <span id="aread" style="color:var(--muted);font-size:12px"></span>
+  </div>
   <div class="stage" style="background:#0d0f14"><canvas id="blur" width="840" height="920" style="display:block;width:100%;max-width:420px;margin:0 auto"></canvas></div>
   <p class="note">Blue-white: outward. Violet: inward. With "fullness" that means the wall is inward of where it rests at
      the end of breathing out (in a healthy breath, only a paradox does that). With "wall speed" violet also shows the
@@ -140,6 +153,7 @@ let viewerHTML = #"""
      scaled by the map's stretch, so brightness still means motion per area. <b>Radial</b> (an alternative to compare): the breath as expansion from a centre low in the belly (centre height in cm above the iliac crests), the pelvis and the top of the ribcage as the poles; each height row becomes an arc whose ring area follows its room, across the row becomes the angle round it. Below about 6 cm the trunk barely moves, so a low centre leaves the lower half dark. Lying on the side, the oval shows the light
      without the posture's arc or the floor.</p>
 
+  <p class="note"><b>Attention</b> (a first step toward a "virtual massage"; docs/ATTENTION.md): made up, not the model. A point inside the trunk acts as a lamp: each surface point's light is the model's breath times floor + (1 − floor)·L, where L falls off as 1/(distance² + 1.5²), normalised to 1 at the nearest point. So a point just behind the wall lights a tight patch, and a deeper one lights a wider, softer area. The inner glow is the attended place itself, drawn beneath the breath light: the breath light is a partly opaque veil over it ("veil": each point's brightness is its opacity), so in front and behind can be told apart, which added light cannot do. Its colour goes from warm white just behind the wall to amber, then red, deeper in. The breath pattern is the model's; where the lamp is, its path, its pace, the inner glow, the sway and the drawn head, arms and hips are not. The glide moves continuously up the sternum, from the xiphoid to 1 cm below the top of the ribcage, then fades over one breath and starts again. "Where I click" holds the lamp at the clicked point on the front (the figure's own left is on your left with "mirror" on).</p>
   <p class="note">Playback: 1× is half the breath's real pace (one breath every 7.5 s); "real time" plays it as modelled (16 breaths a minute). The felt container's defaults are the Breath Star look the user chose on 2026-11-10 (round, room fully by breath, a 9 cm glow at 0.6, no outline); "earlier settings" restores the oval chosen before (height/width 1.25, wider low 0.1, outline, no glow). Space plays or pauses; ← → step one frame. Alternative model variants (seated reference only): 12 variants with the
      assumed numbers and the marker means redrawn, refitted and recalibrated (<code>breathstar uncertainty</code>),
      at the reference breath's current fraction of its peak, on the reference's resting shape. Where they spread, the
@@ -391,7 +405,7 @@ function advance(dt) {
 function tick(now) {
   if (playing) {
     // The user's preferred pace (2026-11-10): 1× plays at half real time; "real time" is 2×.
-    if (last !== null) advance((now - last) / 1000 * PLAYBACK * +$("speed").value);
+    if (last !== null) { const dt = (now - last) / 1000 * PLAYBACK * +$("speed").value; advance(dt); aclock += dt; }
     last = now;
     render();
   }
@@ -450,12 +464,14 @@ document.addEventListener("keydown", e => {
 const BC = $("blur"), bx = BC.getContext("2d");
 // The view leaves room around the figure (as Breath Star's does), so a glow can spread past its edge
 // and a round container fits: 13 canvas px per cm, ±32 cm wide, the trunk's middle at the centre.
-const BK = 13, BCX = 420, BCY = 772;                // canvas px per cm (2× its CSS size)
+const BK = 13, BCX = 420; let BCY = 772;   // BCY moves down in attention mode, to fit the drawn head                // canvas px per cm (2× its CSS size)
 // Light is accumulated in a floating-point buffer (0.5 cm cells) and tone-mapped with a soft curve,
 // 1 − exp(−E·light), whose exposure E is fixed by the posture's reference breath at its peak: no
 // hard clipping, and cases stay comparable.
 const CELL = 0.5, GW = 128, GH = 136, X0 = -32, ZTOP = 58;
 const acc = [new Float32Array(GW * GH), new Float32Array(GW * GH), new Float32Array(GW * GH)];
+// The attention's inner object, in its own layer beneath the breath light (composited in blurPanel).
+const accIn = [new Float32Array(GW * GH), new Float32Array(GW * GH), new Float32Array(GW * GH)];
 const off = document.createElement("canvas"); off.width = GW; off.height = GH;
 const offx = off.getContext("2d"), img = offx.createImageData(GW, GH);
 const COL = { out: [0.45, 0.72, 1.0], back: [0.12, 0.28, 1.0], in: [0.85, 0.25, 1.0], dia: [0.15, 0.95, 0.70] };
@@ -537,11 +553,15 @@ function shapeOf() {
   return (shapeCache[key] = { map: rmap, areaScale: rArea });
 }
 function toDisplay(x, z) {
+  const p = toDisplay0(x, z);
+  return attnOn() && $("amirror").checked ? [-p[0], p[1]] : p;
+}
+function toDisplay0(x, z) {
   const sh = shapeOf();
   if (sh) return sh.map(x, z);
   return posture.lying ? onArc(x, z) : posture.bend ? onBend(x, z) : [x, z];
 }
-function splat(xcm, zcm, sigma, w, col) {
+function splat(xcm, zcm, sigma, w, col, buf = acc) {
   if (w <= 0) return;
   const cx = (xcm - X0) / CELL, cz = (ZTOP - zcm) / CELL, sc = sigma / CELL, R = Math.ceil(3 * sc);
   const norm = w / (2 * Math.PI * sc * sc);
@@ -551,7 +571,7 @@ function splat(xcm, zcm, sigma, w, col) {
       const ix = Math.round(cx) + dxx; if (ix < 0 || ix >= GW) continue;
       const ddx = ix - cx, ddz = iz - cz, g = norm * Math.exp(-(ddx * ddx + ddz * ddz) / (2 * sc * sc));
       const k = iz * GW + ix;
-      acc[0][k] += g * col[0]; acc[1][k] += g * col[1]; acc[2][k] += g * col[2];
+      buf[0][k] += g * col[0]; buf[1][k] += g * col[1]; buf[2][k] += g * col[2];
     }
   }
 }
@@ -648,16 +668,19 @@ function channel(surf, B, f, chan) {
 // Accumulate one frame's light; returns the brightest cell's total.
 function accumulate(f, mag, width, chan, gamma, ref, over) {
   for (const a of acc) a.fill(0);
+  for (const a of accIn) a.fill(0);
   const surf = posture.surface, wave = !inRef && !over && $("bwave").value !== "off";
   const vals = over ? over(f) : wave ? waveValues(surf, f, ref.m) : channel(surf, surf.bases[width], f, chan);
   const unc = $("bunc").checked && surf.uncertainty;
   const n = surf.x.length;
+  const at = !inRef && !over && attnOn() && surf.y ? attention() : null;
+  const lampW = at ? lampWeights(surf, at) : null, th = at ? swayAngle() : 0, ct = Math.cos(th), st = Math.sin(th);
   const one = (j, back) => {
-    const L = Math.pow(Math.abs(vals[j]) / ref.m, gamma);
+    const L = Math.pow(Math.abs(vals[j]) / ref.m, gamma) * (lampW ? lampW[j] : 1);
     // Screen spread wide enough to close the gaps between neighbouring points (projected spacing).
     let sigma = Math.max(back ? 2.0 : 1.0, 0.75 * surf.projArea[j]) * (back ? 1.6 : 1);
     if (unc) sigma *= 1 + 1.5 * Math.min(1, surf.uncertainty[j]);
-    const [px, pz] = toDisplay(surf.x[j], surf.z[j]);
+    const [px, pz] = toDisplay(th ? surf.x[j] * ct + surf.y[j] * st : surf.x[j], surf.z[j]);
     const sh = shapeOf(), J = sh ? sh.areaScale(surf.x[j], surf.z[j]) : 1;
     splat(px, pz, sigma * Math.sqrt(J), L * surf.projArea[j] * J * (back ? 0.6 : 1), over ? (vals[j] < 0 ? DCOL.neg : DCOL.pos) : vals[j] < 0 ? COL.in : back ? COL.back : COL.out);
   };
@@ -677,6 +700,15 @@ function accumulate(f, mag, width, chan, gamma, ref, over) {
     }
   }
   glow();
+  if (at && +$("aglow").value > 0) {
+    // The inner object: constant (it does not breathe), wider the deeper the point, and coloured by depth: warm
+    // white just behind the wall, amber then red deeper (as light seen through tissue). It goes in its own
+    // layer, beneath the breath light, which veils it (blurPanel). Its peak is a share of the reference's brightest cell.
+    const sig = 1.5 + 0.9 * at.depth, sc = sig / CELL;
+    const [hx, hz] = toDisplay(at.x * ct + at.y * st, at.z);
+    const t = Math.max(0, Math.min(1, (+$("adepth").value - 0.05) / 0.45)), col = ANEAR.map((v, c) => v + t * (AFAR[c] - v));
+    splat(hx, hz, sig, 1.2 * +$("aglow").value * at.fade * (-Math.log(0.15) / ref.E) * 2 * Math.PI * sc * sc, col, accIn);
+  }
   let m = 0; for (let k = 0; k < GW * GH; k++) m = Math.max(m, acc[0][k], acc[1][k], acc[2][k]);
   return m;
 }
@@ -699,6 +731,75 @@ function glow() {
       a[z * GW + x] = (1 - mix) * a[z * GW + x] + mix * v;
     }
   }
+}
+// ---- Attention (made up, not the model): a lamp inside the trunk that the breath shows through ----
+const ANEAR = [1.0, 0.88, 0.66], AFAR = [0.95, 0.30, 0.16];   // the inner object's colour, just behind the wall → deep
+let aclock = 0, aclick = null;   // aclock: model seconds of playback since the page opened
+function attnOn() { return $("aon").checked; }
+const halfDepthCache = {};
+function halfDepth(z) {   // the trunk's front half-depth at height z (rest): the row's largest y
+  const surf = posture.surface;
+  let rows = halfDepthCache[posture.id];
+  if (!rows) {
+    const m = new Map();
+    for (let j = 0; j < surf.z.length; j++) m.set(surf.z[j], Math.max(m.get(surf.z[j]) || 0, surf.y[j]));
+    rows = halfDepthCache[posture.id] = [...m.entries()].sort((a, b) => a[0] - b[0]);
+  }
+  let best = rows[0];
+  for (const r of rows) if (Math.abs(r[0] - z) < Math.abs(best[0] - z)) best = r;
+  return best[1];
+}
+// Where the attention is now: on the midline, gliding from the xiphoid up to 1 cm below the top of the
+// ribcage over N breaths, then one breath fading out at the top; or held where the user clicked.
+function attention() {
+  const top = posture.landmarks["top of ribcage"], xi = posture.landmarks["xiphoid"];
+  let x = 0, z, fade = 1;
+  if ($("apath").value === "click" && aclick) { x = aclick.x; z = Math.max(0.5, Math.min(top - 0.5, aclick.z)); }
+  else {
+    const T = +$("asweep").value * D.period, F = D.period, c = aclock % (T + F);
+    z = xi + (top - 1 - xi) * Math.min(1, c / T);
+    fade = Math.min(1, c / (0.5 * F), (T + F - c) / F);
+    fade = fade * fade * (3 - 2 * fade);
+  }
+  const b = halfDepth(z), depth = 2 * b * +$("adepth").value;
+  return { x, y: b - depth, z, depth, fade };
+}
+// Per vertex: floor + (1 − floor)·L, L = (ε² + d_min²)/(ε² + d²) (a lamp's falloff, 1 at the nearest point),
+// blended toward no dimming as the attention fades.
+function lampWeights(surf, at) {
+  const n = surf.x.length, w = new Float64Array(n), e2 = 1.5 * 1.5, floor = +$("afloor").value;
+  let dmin = Infinity;
+  for (let j = 0; j < n; j++) {
+    const dx = surf.x[j] - at.x, dy = surf.y[j] - at.y, dz = surf.z[j] - at.z, d2 = dx * dx + dy * dy + dz * dz;
+    w[j] = d2; if (d2 < dmin) dmin = d2;
+  }
+  for (let j = 0; j < n; j++) {
+    const L = (e2 + dmin) / (e2 + w[j]);
+    w[j] = 1 - at.fade * (1 - floor) * (1 - L);
+  }
+  return w;
+}
+function swayAngle() { return $("asway").checked ? 0.07 * Math.sin(2 * Math.PI * aclock / (3 * D.period)) : 0; }
+function attnReadout() {
+  if (!attnOn() || !posture.surface.y) { $("aread").textContent = attnOn() ? "(this posture has no depth data)" : ""; return; }
+  const at = attention(), xi = posture.landmarks["xiphoid"];
+  $("adepthv").textContent = at.depth.toFixed(1) + " cm in";
+  $("aread").textContent = `attention ${(at.z - xi) >= 0 ? (at.z - xi).toFixed(1) + " cm above" : (xi - at.z).toFixed(1) + " cm below"} the xiphoid, ${at.depth.toFixed(1)} cm behind the front wall`;
+}
+// The drawn figure around the trunk (not modelled): neck, head, shoulders, arms, hips. Dim strokes only.
+function drawFigure(cx) {
+  const top = posture.landmarks["top of ribcage"], P = (x, z) => { const [X, Z] = toDisplay(x, z); return [cx + X * BK, BCY - Z * BK]; };
+  bx.save(); bx.strokeStyle = "rgba(210,220,245,0.22)"; bx.lineWidth = 3; bx.lineCap = "round"; bx.lineJoin = "round";
+  const line = pts => { bx.beginPath(); pts.forEach((p, i) => { const [X, Y] = P(p[0], p[1]); i ? bx.lineTo(X, Y) : bx.moveTo(X, Y); }); bx.stroke(); };
+  const [hx, hy] = P(0, top + 16);
+  bx.beginPath(); bx.ellipse(hx, hy, 8 * BK, 10.5 * BK, 0, 0, 2 * Math.PI); bx.stroke();
+  for (const s of [-1, 1]) {
+    line([[s * 5, top + 6], [s * 5.5, top + 2], [s * 10, top + 0.5], [s * 16, top - 0.5], [s * 19.5, top - 3], [s * 20.5, top - 8]]);   // neck, shoulder
+    line([[s * 20.5, top - 8], [s * 20.5, top - 20], [s * 20, top - 32], [s * 19.5, top - 44]]);   // outer arm
+    line([[s * 16.8, top - 9], [s * 17.2, top - 20], [s * 17.2, top - 32], [s * 17, top - 44]]);   // inner arm
+    line([[s * 16, 0], [s * 16.8, -4], [s * 17.5, -9]]);   // hips
+  }
+  bx.restore();
 }
 // Reference scales: the largest |value| over the posture's reference breath (per width and channel),
 // its diaphragm peak, and the exposure that maps its brightest frame's brightest cell to 0.85.
@@ -755,8 +856,12 @@ function deltaScale(width, chan, gamma, mag, over) {
 function renderBlur(f, mag) {
   const width = $("bw").value, chan = $("bchan").value, gamma = +$("bgamma").value;
   const ref = refScale(width, chan, gamma, mag);
-  const two = $("cposture").value !== "none";
-  if (BC.width !== (two ? 1680 : 840)) { BC.width = two ? 1680 : 840; BC.style.maxWidth = two ? "840px" : "420px"; }
+  const two = $("cposture").value !== "none", tall = attnOn() && $("afigure").checked && !shapeOf();
+  BCY = tall ? 952 : 772;
+  if (BC.width !== (two ? 1680 : 840) || BC.height !== (tall ? 1110 : 920)) {
+    BC.width = two ? 1680 : 840; BC.height = tall ? 1110 : 920; BC.style.maxWidth = (two ? 840 : 420) * (tall ? 1.1 : 1) + "px";
+  }
+  attnReadout();
   bx.fillStyle = "#0d0f14"; bx.fillRect(0, 0, BC.width, BC.height);
   const name = () => posture.label + " · " + kase.label;
   accumulate(f, mag, width, chan, gamma, ref);
@@ -773,14 +878,23 @@ function renderBlur(f, mag) {
   }
 }
 function blurPanel(f, mag, BCX, ref, label) {
-  const d = img.data;
+  // The breath light is a veil over the inner object: each cell's own brightness is its opacity (× "veil"),
+  // so the object shows through where the breath is quiet and is covered where it is bright; then the two
+  // are screened together. Without attention accIn is empty and this is the plain tone map.
+  const d = img.data, veil = attnOn() ? +$("aveil").value : 0;
   for (let k = 0; k < GW * GH; k++) {
-    for (let c = 0; c < 3; c++) d[4 * k + c] = BG[c] + (255 - BG[c]) * (1 - Math.exp(-ref.E * acc[c][k]));
+    const s0 = 1 - Math.exp(-ref.E * acc[0][k]), s1 = 1 - Math.exp(-ref.E * acc[1][k]), s2 = 1 - Math.exp(-ref.E * acc[2][k]);
+    const through = 1 - veil * Math.max(s0, s1, s2), sv = [s0, s1, s2];
+    for (let c = 0; c < 3; c++) {
+      const i = (1 - Math.exp(-ref.E * accIn[c][k])) * through;
+      d[4 * k + c] = BG[c] + (255 - BG[c]) * (1 - (1 - sv[c]) * (1 - i));
+    }
     d[4 * k + 3] = 255;
   }
   offx.putImageData(img, 0, 0);
   bx.imageSmoothingEnabled = true; bx.imageSmoothingQuality = "high";
   bx.drawImage(off, BCX + X0 * BK, BCY - ZTOP * BK, GW * CELL * BK, GH * CELL * BK);
+  if (attnOn() && $("afigure").checked && !shapeOf()) drawFigure(BCX);
   if ($("bsil").checked) {
     const l = posture.layers.find(l => l.key === "front.outline");
     const { q } = frameQ(f);
@@ -823,7 +937,7 @@ let popWin = null, popCtx = null;
 function mirrorBlur() {
   if (!popCtx) return;
   if (popWin.closed) { popWin = popCtx = null; $("bpop").textContent = "Show in its own window"; return; }
-  if (popCtx.canvas.width !== BC.width) popCtx.canvas.width = BC.width;
+  if (popCtx.canvas.width !== BC.width || popCtx.canvas.height !== BC.height) { popCtx.canvas.width = BC.width; popCtx.canvas.height = BC.height; }
   popCtx.drawImage(BC, 0, 0);
 }
 $("bpop").onclick = () => {
@@ -887,6 +1001,23 @@ function fillCompareCases() {
 fillCompareCases();
 $("cposture").onchange = () => { fillCompareCases(); render(); };
 for (const id of ["ccase", "cdelta"]) $(id).onchange = render;
+
+// Attention controls. Turning it on sets a look for it: the body outline (the oval and radial maps would bend the
+// inner point's geometry), a softer glow, no outline, spine or diaphragm, one blur.
+$("aon").onchange = () => {
+  if (attnOn()) { preset({ bshape: "body", bglow: 4, bgmix: 0.5, bsil: false, bspine: false, binside: false, bback: true, bwave: "off", bchan: "d" }); $("cposture").value = "none"; fillCompareCases(); }
+  render();
+};
+for (const id of ["apath", "amirror", "afigure", "asway"]) $(id).onchange = render;
+for (const id of ["adepth", "afloor", "aglow", "aveil"]) $(id).addEventListener("input", render);
+$("asweep").addEventListener("input", () => { $("asweepv").textContent = $("asweep").value + " breaths"; render(); });
+BC.addEventListener("click", e => {
+  if (!attnOn()) return;
+  const r = BC.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * BC.width, py = (e.clientY - r.top) / r.height * BC.height;
+  let x = (px - BCX) / BK; if ($("amirror").checked) x = -x;
+  aclick = { x, z: (BCY - py) / BK };
+  $("apath").value = "click"; render();
+});
 
 fillCases(); scaffold(); render();
 requestAnimationFrame(tick);

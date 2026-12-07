@@ -420,6 +420,7 @@ struct SurfaceGrid {
     var circ: [Double] = []   // circumference at that height, cm
     var area: [Double] = []   // surface area the vertex stands for, cm²
     var x2d: [Double] = []    // projected sideways position (front view), cm; left +
+    var y: [Double] = []      // front-back position from the section's middle, cm; front +
     var projArea: [Double] = [] // projected area in the front view, cm²
     var normal: [(x: Double, y: Double)] = []
     var count: Int { z.count }
@@ -451,6 +452,7 @@ func surfaceGrid(_ a: AnatomyModel) -> SurfaceGrid {
                 g.u.append(sign * arc(psi)); g.circ.append(2 * half)
                 g.area.append(ds * dz)
                 g.x2d.append(sign * w * sin(psi))
+                g.y.append(b * cos(psi))
                 g.projArea.append(max(0.05, abs(w * cos(psi)) * dpsi * dz))
                 g.normal.append((nx / nn, ny / nn))
             }
@@ -521,7 +523,7 @@ func blurSurface(_ a: AnatomyModel, map: CoordinateMap? = nil, alternatives: [(a
         bases[String(Int(sigma))] = raw.map { blur($0).map(round4) }
     }
     var out: [String: Any] = [
-        "x": g.x2d.map(round4), "z": g.z, "back": g.psi.map { $0 > 90 ? 1 : 0 },
+        "x": g.x2d.map(round4), "y": g.y.map(round4), "z": g.z, "back": g.psi.map { $0 > 90 ? 1 : 0 },
         "projArea": g.projArea.map(round4), "bases": bases,
         "diaphragmBackShare": a.diaphragmBackShare,
     ]
