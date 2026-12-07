@@ -44,7 +44,14 @@ sternum and glides slowly and continuously upward.
   each cell's brightness × "veil" is its opacity. The object shows through where the breath is quiet
   and is covered where the breath is bright, so it is veiled at full breath and clearest at the end
   of breathing out. Its colour goes from warm white just behind the wall to amber, then red, deeper
-  in, as light seen through tissue does. The object itself is constant: it does not breathe.
+  in, as light seen through tissue does.
+- **The inner object** (revised 2026-12-07, at the user's request): a small disc, σ = (1.5 + 0.9 × depth)/4 cm,
+  a quarter of the first version's width. Its profile is min(1, 1.6·Gaussian), so the centre caps out flat
+  out to about σ. Its brightness scales with the breath light around it: the breath light's
+  brightness, (|motion| / reference peak)^γ, averaged with weights L⁴ (the lamp falloff, sharpened) over the
+  front surface, × 2 × "inner glow", capped at 0.95. So it swells with each in-breath and nearly vanishes at
+  the end of breathing out. In the seated reference, with the point about 7 cm above the xiphoid, its peak goes
+  0.02 → 0.79 → 0.01 over the breath.
 - **Glide.** Continuous, N breaths from the xiphoid to the top of the sternum ("glide", default 12),
   then a one-breath fade at the top, and it starts again. It is driven by the playback clock, so
   pause and speed apply. "Where I click" holds it at a clicked point instead.

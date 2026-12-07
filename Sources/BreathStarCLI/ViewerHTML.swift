@@ -153,7 +153,7 @@ let viewerHTML = #"""
      scaled by the map's stretch, so brightness still means motion per area. <b>Radial</b> (an alternative to compare): the breath as expansion from a centre low in the belly (centre height in cm above the iliac crests), the pelvis and the top of the ribcage as the poles; each height row becomes an arc whose ring area follows its room, across the row becomes the angle round it. Below about 6 cm the trunk barely moves, so a low centre leaves the lower half dark. Lying on the side, the oval shows the light
      without the posture's arc or the floor.</p>
 
-  <p class="note"><b>Attention</b> (a first step toward a "virtual massage"; docs/ATTENTION.md): made up, not the model. A point inside the trunk acts as a lamp: each surface point's light is the model's breath times floor + (1 − floor)·L, where L falls off as 1/(distance² + 1.5²), normalised to 1 at the nearest point. So a point just behind the wall lights a tight patch, and a deeper one lights a wider, softer area. The inner glow is the attended place itself, drawn beneath the breath light: the breath light is a partly opaque veil over it ("veil": each point's brightness is its opacity), so in front and behind can be told apart, which added light cannot do. Its colour goes from warm white just behind the wall to amber, then red, deeper in. The breath pattern is the model's; where the lamp is, its path, its pace, the inner glow, the sway and the drawn head, arms and hips are not. The glide moves continuously up the sternum, from the xiphoid to 1 cm below the top of the ribcage, then fades over one breath and starts again. "Where I click" holds the lamp at the clicked point on the front (the figure's own left is on your left with "mirror" on).</p>
+  <p class="note"><b>Attention</b> (a first step toward a "virtual massage"; docs/ATTENTION.md): made up, not the model. A point inside the trunk acts as a lamp: each surface point's light is the model's breath times floor + (1 − floor)·L, where L falls off as 1/(distance² + 1.5²), normalised to 1 at the nearest point. So a point just behind the wall lights a tight patch, and a deeper one lights a wider, softer area. The inner glow is the attended place itself: a small disc (σ = (1.5 + 0.9 × depth)/4 cm) with a flat, capped centre, whose brightness follows the breath light around it (lamp-weighted, so it fades at the end of breathing out), drawn beneath the breath light: the breath light is a partly opaque veil over it ("veil": each point's brightness is its opacity), so in front and behind can be told apart, which added light cannot do. Its colour goes from warm white just behind the wall to amber, then red, deeper in. The breath pattern is the model's; where the lamp is, its path, its pace, the inner glow, the sway and the drawn head, arms and hips are not. The glide moves continuously up the sternum, from the xiphoid to 1 cm below the top of the ribcage, then fades over one breath and starts again. "Where I click" holds the lamp at the clicked point on the front (the figure's own left is on your left with "mirror" on).</p>
   <p class="note">Playback: 1× is half the breath's real pace (one breath every 7.5 s); "real time" plays it as modelled (16 breaths a minute). The felt container's defaults are the Breath Star look the user chose on 2026-11-10 (round, room fully by breath, a 9 cm glow at 0.6, no outline); "earlier settings" restores the oval chosen before (height/width 1.25, wider low 0.1, outline, no glow). Space plays or pauses; ← → step one frame. Alternative model variants (seated reference only): 12 variants with the
      assumed numbers and the marker means redrawn, refitted and recalibrated (<code>breathstar uncertainty</code>),
      at the reference breath's current fraction of its peak, on the reference's resting shape. Where they spread, the
@@ -701,13 +701,28 @@ function accumulate(f, mag, width, chan, gamma, ref, over) {
   }
   glow();
   if (at && +$("aglow").value > 0) {
-    // The inner object: constant (it does not breathe), wider the deeper the point, and coloured by depth: warm
-    // white just behind the wall, amber then red deeper (as light seen through tissue). It goes in its own
-    // layer, beneath the breath light, which veils it (blurPanel). Its peak is a share of the reference's brightest cell.
-    const sig = 1.5 + 0.9 * at.depth, sc = sig / CELL;
-    const [hx, hz] = toDisplay(at.x * ct + at.y * st, at.z);
-    const t = Math.max(0, Math.min(1, (+$("adepth").value - 0.05) / 0.45)), col = ANEAR.map((v, c) => v + t * (AFAR[c] - v));
-    splat(hx, hz, sig, 1.2 * +$("aglow").value * at.fade * (-Math.log(0.15) / ref.E) * 2 * Math.PI * sc * sc, col, accIn);
+    // The inner object: a small disc, a little wider the deeper the point, with a flat top (its centre caps
+    // out), coloured by depth: warm white just behind the wall, amber then red deeper (as light seen through
+    // tissue). It breathes with the breath light around it: its brightness is the lamp-weighted breath light
+    // there, (|motion| / reference peak)^γ, × "inner glow". It goes in its own layer, beneath the breath
+    // light, which veils it (blurPanel).
+    let num = 0, den = 0;
+    for (let j = 0; j < n; j++) if (!surf.back[j]) { const L = lampW.L[j] ** 4; num += L * Math.abs(vals[j]); den += L; }
+    const local = den > 0 ? Math.pow(num / den / ref.m, gamma) : 0;
+    const b = Math.min(0.95, 2 * +$("aglow").value * local) * at.fade;
+    if (b > 0) {
+      const sig = (1.5 + 0.9 * at.depth) / 4, P = -Math.log(1 - b) / ref.E;
+      const [hx, hz] = toDisplay(at.x * ct + at.y * st, at.z);
+      const t = Math.max(0, Math.min(1, (+$("adepth").value - 0.05) / 0.45)), col = ANEAR.map((v, c) => v + t * (AFAR[c] - v));
+      const cx = (hx - X0) / CELL, cz = (ZTOP - hz) / CELL, sc = sig / CELL, R = Math.ceil(3 * sc) + 1;
+      for (let dz = -R; dz <= R; dz++) for (let dxx = -R; dxx <= R; dxx++) {
+        const ix = Math.round(cx) + dxx, iz = Math.round(cz) + dz;
+        if (ix < 0 || ix >= GW || iz < 0 || iz >= GH) continue;
+        const r2 = (ix - cx) ** 2 + (iz - cz) ** 2, v = P * Math.min(1, 1.6 * Math.exp(-r2 / (2 * sc * sc)));   // plateau to r ≈ σ
+        const k = iz * GW + ix;
+        for (let c = 0; c < 3; c++) accIn[c][k] += v * col[c];
+      }
+    }
   }
   let m = 0; for (let k = 0; k < GW * GH; k++) m = Math.max(m, acc[0][k], acc[1][k], acc[2][k]);
   return m;
@@ -773,10 +788,12 @@ function lampWeights(surf, at) {
     const dx = surf.x[j] - at.x, dy = surf.y[j] - at.y, dz = surf.z[j] - at.z, d2 = dx * dx + dy * dy + dz * dz;
     w[j] = d2; if (d2 < dmin) dmin = d2;
   }
+  const Ls = new Float64Array(n);
   for (let j = 0; j < n; j++) {
-    const L = (e2 + dmin) / (e2 + w[j]);
+    const L = Ls[j] = (e2 + dmin) / (e2 + w[j]);
     w[j] = 1 - at.fade * (1 - floor) * (1 - L);
   }
+  w.L = Ls;   // the falloff itself, for the inner object's brightness
   return w;
 }
 function swayAngle() { return $("asway").checked ? 0.07 * Math.sin(2 * Math.PI * aclock / (3 * D.period)) : 0; }
