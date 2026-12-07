@@ -53,7 +53,7 @@ sternum and glides slowly and continuously upward.
     larger glow. A first version (veil: a linear opacity, no halo) only hid the disc. A real moon
     lights the whole cloud, which swamped the breath, so at the user's request the defaults are toned
     down: halo 1.5, its width as above (first 3σ + 0.4 × depth), and the disc's brightness capped at 0.9.
-  - **The disc** (at the user's request): a small disc, σ = (1.5 + 0.9 × depth)/4 cm, whose profile is
+  - **The disc** (at the user's request): a small disc, σ = 0.15 × (1.5 + 0.9 × depth) cm (first a quarter of the lamp-era width, then 60% of that diameter), whose profile is
     min(1, 1.6·Gaussian), so its centre caps out flat to about σ. Its brightness scales with the breath
     light around it: (|motion| / reference peak)^γ, averaged with weights L⁴ over the front surface,
     × 2.2 × "inner glow", capped at 0.9. It swells with each in-breath and nearly vanishes at the end
