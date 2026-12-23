@@ -177,20 +177,25 @@ extension A2MuscleGroup {
     public static let lowerBandStiffness = 2.5
     public static let costalArch = 5.0
 
-    /// The relaxed diaphragm's passive compliance, L/cmH2O. FITTED (2026-12-06) to the resting volumes:
-    /// sitting → supine −0.81 L and → side −0.46 L (Lumb & Nunn 1991), seated → weightless about
-    /// −0.5 L (Elliott 1994). A2Passive's 1.0 ("slack", assumed) let gravity's pull through the belly
-    /// move the domes ~2.5× too far once the pleural field was measured from each lung (sweep
-    /// 0.05–0.12, least squares at 0.07; flat from 0.06 to 0.08). It costs the supine shares: they move
-    /// chestward (23.3/9.7/67.0 → 24.3/9.4/66.3 after the wall gain's refit). No source sizes it.
-    public static let diaphragmCompliance = 0.07
+    /// The relaxed diaphragm's passive compliance at rest, L/cmH2O: how far the abdomen's weight moves the
+    /// domes at end expiration (`GravityRules.restingDiaphragmCompliance`). FITTED (2026-12-06) to the
+    /// resting volumes: sitting → supine −0.81 L and → side −0.46 L (Lumb & Nunn 1991), seated →
+    /// weightless about −0.5 L (Elliott 1994). A2Passive's 1.0 ("slack", assumed) let the domes move
+    /// ~2.5× too far (sweep 0.05–0.12, least squares at 0.07; flat from 0.06 to 0.08). No source sizes it.
+    ///
+    /// Since 2026-12-22 it acts at rest only. The relaxed sheet resists being stretched (at rest the
+    /// contents push the domes up and lengthen it) but goes slack as the domes descend, so the breath
+    /// in keeps A2Passive's 1.0. Until then the one linear spring also resisted every inspiration, which
+    /// cost five checks. Two compliances for two directions are a two-piece stand-in for one curved
+    /// length–tension law: ASSUMED, and chosen after seeing those checks fail. Lying down, where the breath
+    /// starts from a stretched sheet, the truth is probably in between.
+    public static let restingDiaphragmCompliance = 0.07
 
-    /// The default passive properties for a muscle-group body: A2Passive with the fitted costal arch
-    /// and the fitted relaxed diaphragm.
+    /// The default passive properties for a muscle-group body: A2Passive with the fitted costal arch.
+    /// The diaphragm is slack in the breath; at rest see `restingDiaphragmCompliance`.
     public static var defaultPassive: A2Passive {
         var p = A2Passive()
         p.sternalCoupling = costalArch
-        p.diaphragmCompliance = diaphragmCompliance
         return p
     }
 }

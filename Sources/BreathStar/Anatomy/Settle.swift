@@ -33,7 +33,12 @@ public struct GravityRules: Sendable {
     /// The support's tissue stiffness, cmH2O per cm of compression at full body weight. FITTED.
     public var contactStiffness = 50.0  // fitted: `breathstar stage3 --fit`
     /// Abdominal wall stiffening per cmH2O of extra hydrostatic load on it (Rule B on the wall). FITTED.
-    public var abdominalWallGain = 0.12  // fitted: `breathstar stage3 --fit` (0.04 before the fitted diaphragm of 2026-12-06; 0.08 on the markers-only seated base, 0.12 before the upright upper drive)
+    public var abdominalWallGain = 0.06  // fitted: `breathstar stage3 --fit` (0.12 from 2026-12-06 to 2026-12-22, while the fitted diaphragm also resisted the breath; 0.04 before the fitted diaphragm of 2026-12-06; 0.08 on the markers-only seated base, 0.12 before the upright upper drive)
+
+    /// The relaxed diaphragm's compliance in the settle solve, L/cmH2O; the breath uses the body's own
+    /// (`A2Passive.diaphragmCompliance`, slack). FITTED, see `A2MuscleGroup.restingDiaphragmCompliance`.
+    /// nil: the breath's.
+    public var restingDiaphragmCompliance: Double? = A2MuscleGroup.restingDiaphragmCompliance
 
     /// Quiet breathing is regulated: the breathing centre sets the drive to deliver the ventilation
     /// the body needs, and resting needs differ little between resting postures (Sonpeayung 2019:
@@ -291,6 +296,15 @@ extension SidedBody {
         }
     }
 
+    /// This body with the relaxed diaphragm's resting compliance, as the seated argument of
+    /// `from(seated:anatomy:)`, which rebuilds the stiffnesses from `passive` (here they are unchanged).
+    public func restingDiaphragm(_ rules: GravityRules) -> SidedBody {
+        guard let c = rules.restingDiaphragmCompliance else { return self }
+        var b = self
+        b.passive.diaphragmCompliance = c
+        return b
+    }
+
     /// The settle solve: the resting state under gravity (muscles relaxed), linear springs, the
     /// incompressible abdomen, both lungs, the mediastinum. The pleural gradient also acts across the
     /// mediastinum (the deeper lung's pleural pressure is higher).
@@ -414,6 +428,9 @@ public struct RuleBody: Sendable {
     public var configuration: BodyConfiguration
     public var body: SidedBody
     public var settled: SettledState
+    /// The body the settle solve used: the posture's geometry with the resting diaphragm, before the wall's
+    /// load, bends, tone and contacts. Its stiffness × `settled.q` is the tissue's resting force.
+    public var settling: SidedBody
     /// End-expiratory lung volume relative to seated, litres (+: larger).
     public var frcChange: Double
     /// Each hemidiaphragm's rise relative to seated, litres of displaced volume (left, right).
@@ -437,10 +454,11 @@ extension BodyGenerator {
         let sym = SidedBody.calibrate(anatomy: AnatomyModel(), reference: SidedCoordinate.fromSymmetric(seated.reference),
                                       passive: seated.passive).matchedToTidal(0.56, drive: drive)
         let up = (x: 0.0, y: 0.0, z: -1.0)
-        let ref = sym.settle(gravity: up, rules: rules)
+        let resting = sym.restingDiaphragm(rules)
+        let ref = SidedBody.from(seated: resting, anatomy: AnatomyModel()).settle(gravity: up, rules: rules)
         var a0 = AnatomyModel.resting(gravity: c.gravity)
         if let legs = c.legs { a0.bulgePeak = legs.bulgePeak }
-        let plain = SidedBody.from(seated: sym, anatomy: a0)
+        let plain = SidedBody.from(seated: resting, anatomy: a0)
         let s = plain.settle(gravity: c.gravity, rules: rules)
         let linearChange = (s.lung[0] + s.lung[1]) - (ref.lung[0] + ref.lung[1])
         var squash = 1.0
@@ -497,7 +515,7 @@ extension BodyGenerator {
                 }
             }
         }
-        return RuleBody(configuration: c, body: body, settled: s,
+        return RuleBody(configuration: c, body: body, settled: s, settling: plain,
                         // The bend's dome rise (stage 4) also takes volume from the lungs; until 2026-12-06
                         // it moved the domes (force, apposition) but not the resting volume (found by an
                         // independent review).

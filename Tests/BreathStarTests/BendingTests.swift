@@ -61,9 +61,9 @@ import Testing
     /// (coupling 0) the lungs stay even, the wall's asymmetry made up by the hemidiaphragms.
     @Test func sideBendLungs() {
         let m = Self.breath(SpineShape(sideBend: 20)).m
-        // Lost since the relaxed diaphragm fitted to the resting volumes (2026-12-06, compliance 0.07): the stiffer diaphragm turns less of the rim's drop into
-        // dome motion (lungs 280 vs 280 mL). The coupling's claim is assumed, not data.
-        withKnownIssue { #expect(m.lung[0] > m.lung[1] + 0.005) }
+        // Lost from 2026-12-06 to 2026-12-22, while the fitted diaphragm also resisted the breath (lungs 280 vs
+        // 280 mL); 284 vs 276 since it acts at rest only. The coupling's claim is assumed, not data.
+        #expect(m.lung[0] > m.lung[1] + 0.005)
         var none = GravityRules(); none.bendDomeCoupling = 0
         let n = Self.breath(SpineShape(sideBend: 20), none).m
         #expect(abs(n.lung[0] - n.lung[1]) < 0.003)

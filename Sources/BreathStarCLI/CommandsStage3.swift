@@ -97,8 +97,9 @@ func fitStage3(drive: Drive, wallLoad: GravityRules.WallLoad, base: GravityRules
 func runStage3FRC(_ args: ArraySlice<String>) {
     let drive = Drive()
     let seated = BodyGenerator.seatedSymmetric(drive: drive)
-    let sym = SidedBody.calibrate(anatomy: AnatomyModel(), reference: SidedCoordinate.fromSymmetric(seated.reference),
-                                  passive: seated.passive)
+    let breath = SidedBody.calibrate(anatomy: AnatomyModel(), reference: SidedCoordinate.fromSymmetric(seated.reference),
+                                     passive: seated.passive)
+    let sym = SidedBody.from(seated: breath.restingDiaphragm(GravityRules()), anatomy: AnatomyModel())
     func lungs(_ b: SidedBody, _ g: (x: Double, y: Double, z: Double), _ r: GravityRules) -> Double {
         let s = b.settle(gravity: g, rules: r); return s.lung[0] + s.lung[1]
     }

@@ -22,7 +22,7 @@ import Testing
     /// seated: it moves pressure from the apex to the base, not the mean (+0.68 L from the origin error).
     @Test func pleuralGradientAloneIsSmall() {
         var rules = GravityRules(); rules.abdominalGradient = 0
-        let sym = BodyGenerator.general(.seated).body
+        let sym = BodyGenerator.general(.seated).settling
         let s = sym.settle(gravity: (0, 0, -1), rules: rules)
         #expect(abs(s.lung[0] + s.lung[1]) < 0.3)
     }

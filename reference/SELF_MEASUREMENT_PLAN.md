@@ -205,3 +205,37 @@ front belly (umbilicus region, forward), front upper chest (forward).
 The lateral wall at the lowest ribs moves more and the front of the belly less (the flanks are no
 longer held in). Lying on the right side the lungs are now nearly even (277/283 mL). The contrasts keep
 their signs, except that side-bending no longer changes the lungs (280/280).
+
+### Since 2026-12-22 (the fitted diaphragm acts at rest only; belly-wall gain 0.06)
+
+Still before any recording. The tables above are kept as written; the same command now gives:
+
+```
+Model predictions for the self-measurement plan (quiet breath 0.56 L; rules as of this commit).
+rc/ab: ribcage and belly shares of the breath (two bands, after an isovolume calibration).
+Markers (mm, outward): lateral L/R at z 13–18 (a person's 9th–10th rib level; in the model the ribs end at z 18,
+so this is flank) / lower ribcage z 18–25,
+front belly (umbilicus region, forward), front upper chest (forward).
+
+     position                        rc/ab %    lat. lowest L/R  lat. lower L/R  belly fwd  chest fwd  lungs L/R mL
+  A  sitting upright                 55/45      0.94/0.94        0.91/0.91       2.51       2.74       280/280
+  S  standing                        56/44      0.88/0.88        0.92/0.92       2.25       2.87       280/280
+  B  sitting slumped                 44/56      1.19/1.19        0.86/0.86       4.27       2.17       280/280
+  C  sitting, lower back arched 15°  57/43      0.87/0.87        0.92/0.92       2.24       2.87       280/280
+  C2 sitting, mid-back arched 15°    60/40      0.69/0.69        0.81/0.81       2.10       2.99       280/280
+  D  sitting, side-bend left 20°     55/45      0.78/1.14        0.72/1.13       2.49       2.74       284/276
+  E  sitting, side-bend right 20°    55/45      1.14/0.78        1.13/0.72       2.49       2.74       276/284
+  F  sitting, turned left 30°        45/55      1.34/1.34        0.95/0.95       3.65       2.24       280/280
+  G  lying on the back, legs long    33/67      2.49/2.49        1.35/1.35       4.82       1.89       280/280
+  H  lying on the back, knees bent   31/69      2.20/2.20        1.28/1.28       5.15       1.79       280/280
+  I  lying on the right side         33/67      3.11/0.62        1.99/0.85       6.52       1.95       271/289
+  J  lying face down                 24/76      5.33/5.33        2.16/2.16       0.28       1.31       280/280
+  K  reclined 45°                    49/51      1.35/1.35        1.09/1.09       3.12       2.61       280/280
+
+  G vs H, front belly (mm forward): low (2–8 cm above the iliac crests) 3.45 → 4.27, high (10–16 cm) 4.47 → 4.28.
+
+  Before/after Example: sitting, lying, one foot standing: belly share scan → final-rest: no slow state 67.3 → 67.3; H2 (use loosens, gain 0.3, τ 5 min) 67.5 → 70.5.
+```
+
+The contrasts keep their signs. Side-bending changes the lungs again (284/276 mL, the crowded side more),
+and slumped sitting loses a little more ribcage (44% against 46%).

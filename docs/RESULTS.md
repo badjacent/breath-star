@@ -1,6 +1,6 @@
 # Results
 
-The model's defaults as of 2026-11-11 (costal arch ×5), against each source. Quiet breathing is held at 0.56 L, so
+The model's defaults as of 2026-12-22, against each source. Quiet breathing is held at 0.56 L, so
 "drive" is what a configuration needs relative to sitting. Shares are upper ribcage / lower ribcage
 / belly, % of the breath. Sources are in `reference/LITERATURE.md`. Every command named here prints
 the full table.
@@ -21,22 +21,24 @@ markers don't pin the shares, the volumes do. The lower ribcage stays ~1.2 SD lo
 ## Postures (`breathstar stage3`)
 
 One parameter set; supine and right side down are fitted (contact stiffness, belly-wall gain, the
-upper rib muscles' postural share), 45° and face down are held out. The relaxed diaphragm's compliance
-is fitted to the resting volumes (2026-12-06).
+upper rib muscles' postural share), 45° and face down are in no fit. The relaxed diaphragm's compliance
+is fitted to the resting volumes (2026-12-06) and acts at rest only (2026-12-22, a choice made after
+seeing 45°, the floor lung, the supine drive and face down fail, so those four are not clean predictions).
+"Before" in the table is 2026-12-06 to 2026-12-22, when it also resisted the breath.
 
 | | model | data |
 |---|---|---|
-| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 40.8/15.2/44.0; end-expiratory volume **0.17 L above sitting since 2026-12-06** (the bend's dome rise now counts; as sitting before) | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
-| 45°, shares | 36.1/13.5/50.4 (**belly just outside 2 SE of Mendes since 2026-12-06**; 34.5/13.3/52.2 before) | Mendes men 31.0/14.3/55.4; LoMauro 2024 belly 52.0 |
-| supine, shares | 24.3/9.4/66.3 (23.3/9.7/67.0 before 2026-12-06) | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
-| side-lying, floor-side lung | **50.5%, just below the range** (59.2% before 2026-12-06's fixes, 56.3% after the pleural fix alone) | 51–62% (Amano, Grant) |
-| side-lying, floor-side chest wall | moves less (213 vs 347 mL; 224 vs 336 before 2026-12-06; 234 vs 326 before the front wall's halves could shift, 2026-11-26) | less, from the lower ribcage and belly (Nozoe 2014; sizes paywalled) |
+| standing (derived from the hips: lumbar 13.5° more extended than sitting) | 41.1/15.3/43.6; end-expiratory volume **0.17 L above sitting since 2026-12-06** (the bend's dome rise now counts; as sitting before) | a little more ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024); FRC as sitting (Attali 2024) |
+| 45°, shares | 35.8/13.5/50.8 (belly barely inside 2 SE of Mendes, whose edge is 50.6; 50.4 before) | Mendes men 31.0/14.3/55.4; LoMauro 2024 belly 52.0 |
+| supine, shares | 23.3/9.3/67.3 (24.3/9.4/66.3 before) | Mendes men 19.5/11.5/69.8; Kouyama 2016 14/18/66 |
+| side-lying, floor-side lung | 51.7%, barely inside the range (50.5% before; 59.2% before 2026-12-06's fixes, 56.3% after the pleural fix alone) | 51–62% (Amano, Grant) |
+| side-lying, floor-side chest wall | moves less (220 vs 340 mL; 213 vs 347 before; 234 vs 326 before the front wall's halves could shift, 2026-11-26) | less, from the lower ribcage and belly (Nozoe 2014; sizes paywalled) |
 | sitting → supine, end-expiratory volume | **−0.68 L, fitted; 0.13 short: a known miss** (−0.84 before 2026-12-06, −1.02 after the pleural fix alone) | −0.81 L (Lumb & Nunn) |
 | sitting → side, end-expiratory volume | −0.51 L, fitted (−0.40 before 2026-12-06, −0.93 after the pleural fix alone) | −0.46 L |
 | seated → weightless, end-expiratory volume | −0.55 L, fitted (−0.42 before 2026-12-06, −1.33 after the pleural fix alone) | about −0.5 L (Elliott 1994, from standing) |
 | face down, end-expiratory volume | −0.30 L (+0.25 before 2026-12-06) | below sitting |
-| face down, belly | 78.3% | **42.5% (LoMauro 2024): a known miss** |
-| supine drive | diaphragm ×1.11, upper rib muscles ×0.67 (**just above the 1.1 bound since 2026-12-06**; ×1.04 and ×0.62 before) | parasternals 0.90–0.95 (Wakode), scalenes about halved when inverted, diaphragm unchanged |
+| face down, belly | 76.4% (78.3 before; **88.4 with the floor at 200 cmH2O/cm**, which the fit barely tells from 50) | **42.5% (LoMauro 2024): a known miss** |
+| supine drive | diaphragm ×1.08, upper rib muscles ×0.65 (×1.11 and ×0.67 before) | parasternals 0.90–0.95 (Wakode), scalenes about halved when inverted, diaphragm unchanged |
 
 **2026-12-06: the pleural field and the flanks.** An independent review found two errors, both fixed:
 
@@ -66,13 +68,13 @@ least squares: 0.07 L/cmH2O (sweep 0.05–0.12, flat from 0.06 to 0.08). The ref
 wall's gain from 0.04 to 0.12 /cmH2O (χ² 16.3 against 23.4 at 0.04). Contact stiffness is flat (18.0 at
 50 against 16.3 at the grid's edge, 200) and stays 50.
 
-What it costs, against the data (now known issues):
+What it cost, against the data (known issues until 2026-12-22, next section):
 - the floor-side lung, 50.5% against 51–62%;
 - 45°'s belly, 50.4% against 55.4 ± 2.4;
 - the supine drive, ×1.11 against the 1.1 bound;
 - face down's ribcage, 21.7%, below even the loose 22% floor.
 
-What it costs among the model's own assumptions:
+What it cost among the model's own assumptions:
 - the side-bend's crowded side no longer fills more;
 - lying on a side, the upper hemidiaphragm rises a little (+150 mL) instead of descending.
 
@@ -80,15 +82,34 @@ Lying on the back, the belly wall comes out 2.9× softer than sitting (1.43× be
 (0.15 with the old gain) would have kept the four data checks but fixed only supine. No source sizes
 the relaxed diaphragm's compliance.
 
+**2026-12-22: the fitted diaphragm acts at rest only.** The fit had set one linear spring for two
+different jobs: how far the abdomen's weight moves the domes at rest, and how much the relaxed sheet
+resists each breath in. The volumes only bear on the first. A relaxed diaphragm resists being stretched
+(at rest the contents push the domes up and lengthen it) but goes slack as the domes descend. So the
+settle keeps 0.07 L/cmH2O and the breath goes back to the assumed slack value, 1.0
+(`GravityRules.restingDiaphragmCompliance`). The belly wall's gain refits from 0.12 to 0.06 /cmH2O. Contact stiffness
+is still flat (χ² about 15 at 50 against 12.8 at the grid's edge, 200) and stays 50.
+
+- The resting volumes don't change (−0.68, −0.51, −0.55 L).
+- Five of the known issues of 2026-12-06 pass again: the floor-side lung, 45°'s belly, the supine
+  drive, face down's loose 22% floor and the side-bend's crowded side. The first two pass by a hair.
+- The upper hemidiaphragm lying on a side still rises, since that is a resting quantity.
+- It costs a little elsewhere: slumped sitting's ribcage falls to 0.81 of upright (0.84 before; data 0.86).
+- The supine belly wall is 1.7× softer than sitting, not 2.9×.
+
+This is a stand-in, not a derived law. Two values for two directions approximate one curved
+length–tension law, and it was chosen after seeing the checks fail. Lying down, the breath starts from
+a stretched sheet, so its real resistance there is probably between the two.
+
 ## The spine's shape (`breathstar stage4`)
 
 | | model | data |
 |---|---|---|
-| slumped / upright ribcage volume | 0.84 | 0.86 (Hazaki & Okada) |
-| rotation 30°: lateral motion at the axilla | less (1.81 → 1.49 mm) | less (sitting-posture study, n = 7) |
+| slumped / upright ribcage volume | 0.81 (0.84 before 2026-12-22) | 0.86 (Hazaki & Okada) |
+| rotation 30°: lateral motion at the axilla | less (1.81 → 1.48 mm) | less (sitting-posture study, n = 7) |
 | extension 15°: lateral motion at the 9th rib | less | **more (same study): a known miss** |
 | side-bend 20°: wall | the open side moves more (293 vs 267 mL) | no data |
-| side-bend 20°: lungs | even (280 vs 280 mL) since 2026-12-06's fitted diaphragm; the crowded side filled more before (284 vs 276) | no data |
+| side-bend 20°: lungs | the crowded side fills more (284 vs 276 mL; even from 2026-12-06 to 2026-12-22) | no data |
 
 ## Patients (`breathstar patients`)
 
@@ -102,8 +123,8 @@ upright (~1.5 cmH2O, assumed; `--expiratory`).
 
 ## Legs (`breathstar legs`)
 
-Knees bent, feet standing: the belly share rises 1.5 points, and the **low** belly moves ~27% more
-(3.96 → 5.02 mm) while the high belly doesn't. The lumbar-flexion rule (0.15 × hip flexion) sits
+Knees bent, feet standing: the belly share rises 1.5 points, and the **low** belly moves ~24% more
+(3.45 → 4.27 mm) while the high belly doesn't. The lumbar-flexion rule (0.15 × hip flexion) sits
 inside supine MRI's 3–6° difference between legs flexed over a cushion and legs straight. The other
 sizes are assumed; this is contrast H of the self-measurement plan.
 

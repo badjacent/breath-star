@@ -174,7 +174,7 @@ func runStage4Extension(_ args: ArraySlice<String>) {
     for (label, sp) in [("extension 15°", SpineShape(flexion: -15)), ("slumped", SpineShape.slumped), ("side-bend 20° left", SpineShape(sideBend: 20))] {
         let r0 = BodyGenerator.general(s.with(sp)).domeRise, r1 = BodyGenerator.general(s.with(sp), rules: solved).domeRise
         let seated = BodyGenerator.general(s).domeRise
-        let bs = SidedBody.from(seated: BodyGenerator.general(s).body, anatomy: AnatomyModel()).bendSettle(sp)
+        let bs = SidedBody.from(seated: BodyGenerator.general(s).body.restingDiaphragm(GravityRules()), anatomy: AnatomyModel()).bendSettle(sp)
         print("  " + pad(label, 22) + pad("\(f((r0[0] - seated[0]) * 1000, 0))/\(f((r0[1] - seated[1]) * 1000, 0))", 14)
               + pad("\(f((r1[0] - seated[0]) * 1000, 0))/\(f((r1[1] - seated[1]) * 1000, 0))", 14)
               + "cavity \(f(bs.cavity * 1000, 0)) mL, Pab \(f(bs.pab, 2)) cmH2O")

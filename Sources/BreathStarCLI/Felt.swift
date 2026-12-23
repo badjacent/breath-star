@@ -43,8 +43,11 @@ struct FeltSplit {
     var tissue: [[Double]]
     var contact: [[Double]]
     var springs: [ContactSpring]
-    /// Coordinates at rest under gravity (from weightless), for the resting load.
+    /// Coordinates at rest under gravity (from weightless), for the resting load, and the tissue's force
+    /// there: the settle's own stiffness × restQ. (Until 2026-12-22 the breath's stiffness was used, whose belly
+    /// wall is already scaled for the posture: supine the belly's push came out 2.9× too small.)
     var restQ: [Double]
+    var restForce: [Double]
     /// The posture's resting lengthwise strain per surface vertex beyond the settle (bend, arc).
     var restStrain: [Double]?
 
@@ -85,7 +88,8 @@ func feltSplit(_ c: BodyConfiguration, drive: Drive) -> FeltSplit {
             return round4(arc.curvature(g.z[v]) * toward * p.x)
         }
     }
-    return FeltSplit(tissue: kt, contact: contact, springs: springs, restQ: noTone.settled.q, restStrain: extra)
+    return FeltSplit(tissue: kt, contact: contact, springs: springs, restQ: noTone.settled.q,
+                     restForce: matVec(noTone.settling.stiffnessMatrix, noTone.settled.q), restStrain: extra)
 }
 
 func matVec(_ m: [[Double]], _ v: [Double]) -> [Double] { m.map { row in zip(row, v).reduce(0) { $0 + $1.0 * $1.1 } } }
@@ -122,7 +126,7 @@ func feltCase(body: SidedBody, split s: FeltSplit, samples: [SidedSample], drive
     let bearing = s.springs.reduce(0) { $0 + $1.area }
     var out: [String: Any] = [
         "elastic": elastic, "effort": effort, "floor": floor,
-        "restElastic": matVec(s.tissue, s.restQ).map(round4), "restQ": s.restQ.map(round4),
+        "restElastic": s.restForce.map(round4), "restQ": s.restQ.map(round4),
         "patches": s.springs.map { sp -> [String: Any] in
             ["z": [sp.z.lowerBound, sp.z.upperBound], "psi": [sp.psi.lowerBound, sp.psi.upperBound],
              "side": sp.side == .left ? 1 : -1, "rest": round4(bearing > 0 ? trunkWeight * sp.into / bearing : 0)]

@@ -23,9 +23,10 @@ import Testing
     @Test func floorLungPredicted() {
         let m = Self.breath(Self.right)
         let floor = m.lung[1] / (m.lung[0] + m.lung[1])
-        // Since the relaxed diaphragm fitted to the resting volumes (2026-12-06, compliance 0.07): 50.5%, just below the range, and the upper
-        // hemidiaphragm no longer descends (it rises +150 mL; the floor side +437).
-        withKnownIssue { #expect(floor > 0.51 && floor < 0.62) }
+        // The relaxed diaphragm fitted to the resting volumes (2026-12-06, compliance 0.07) put it at 50.5% and made the upper
+        // hemidiaphragm rise (+150 mL; the floor side +437) instead of descend. Since 2026-12-22 the fitted diaphragm acts at rest only:
+        // 51.7%, barely inside the range, by a change made after seeing it fail. The upper dome still rises.
+        #expect(floor > 0.51 && floor < 0.62)
         #expect(Self.right.domeRise[1] > 0)
         withKnownIssue { #expect(Self.right.domeRise[0] < 0) }
     }
@@ -58,8 +59,10 @@ import Testing
         let r45 = BodyGenerator.general(BodyConfiguration(name: "45°", gravity: (0, -s45, -s45), contacts: [ContactPatch(.back)]))
         let a45 = Self.breath(r45).abdomenShare, a0 = Self.breath(BodyGenerator.general(.seated)).abdomenShare
         let a90 = Self.breath(Self.supine).abdomenShare
-        // Since the relaxed diaphragm fitted to the resting volumes (2026-12-06, compliance 0.07) (wall gain refitted 0.04 → 0.12): 50.4%, just outside.
-        withKnownIssue { #expect(abs(a45 - 0.554) < 2 * 0.024) }
+        // 50.4%, just outside, from 2026-12-06 to 2026-12-22 (the fitted diaphragm resisting the breath too, wall gain
+        // 0.12). Since 2026-12-22 the fitted diaphragm acts at rest only (gain 0.06): 50.8%, barely inside (the edge is 50.6). 45° is
+        // in no fit, but that change was made after seeing this check fail, so it is no longer a clean prediction.
+        #expect(abs(a45 - 0.554) < 2 * 0.024)
         let along = (a45 - a0) / (a90 - a0)
         // Since the volume-fitted seated base (2026-11-10) the abdomen at 45° is 33% of the way
         // (data 44–50%): the shares match, the path's shape doesn't.
@@ -81,8 +84,9 @@ import Testing
     @Test func proneRibcageShare() {
         let prone = BodyGenerator.general(BodyConfiguration(name: "prone", gravity: (0, 1, 0), contacts: [ContactPatch(.front)]))
         let m = Self.breath(prone)
-        // 21.7% since the relaxed diaphragm fitted to the resting volumes (2026-12-06, compliance 0.07).
-        withKnownIssue { #expect(m.upperShare + m.lowerShare > 0.22) }
+        // 21.7% while the fitted diaphragm also resisted the breath (2026-12-06 to 2026-12-22); 23.6% since.
+        // It depends on the floor's stiffness, which the fit barely sizes: at 200 cmH2O/cm instead of 50, ~12%.
+        #expect(m.upperShare + m.lowerShare > 0.22)
         withKnownIssue { #expect(m.upperShare + m.lowerShare > 0.29 && m.upperShare + m.lowerShare < 0.39) }
         // LoMauro 2024 (OEP, 28 healthy, prone on a bed): abdomen 42.5% (Q1–Q3 38.7–46.5). The model
         // gives ~74%: the floor contact holds the chest back more than the belly (no floor: 65%).
@@ -102,9 +106,8 @@ import Testing
     @Test func quietBreathHeldDrivePredicted() {
         let m = Self.breath(Self.supine)
         #expect(abs(m.tidalVolume - 0.56) < 0.005)
-        // ×1.11 since the relaxed diaphragm fitted to the resting volumes (2026-12-06, compliance 0.07): the stiffer diaphragm moves less per drive.
-        #expect(Self.supine.driveScale > 0.95)
-        withKnownIssue { #expect(Self.supine.driveScale < 1.1) }
+        // ×1.11 while the fitted diaphragm also resisted the breath (2026-12-06 to 2026-12-22); ×1.08 since.
+        #expect(Self.supine.driveScale > 0.95 && Self.supine.driveScale < 1.1)
         let upper = Self.supine.driveScale * (1 - GravityRules().uprightUpperDrive)
         #expect(upper < 0.8)
         let prone = BodyGenerator.general(BodyConfiguration(name: "prone", gravity: (0, 1, 0), contacts: [ContactPatch(.front)]))
@@ -122,6 +125,21 @@ import Testing
     /// (seated → weightless −0.55). Side-lying and weightless pull the fit the other way: their ratio to
     /// supine is the model's, and the least-squares compromise leaves supine 0.13 L short.
     @Test func supineFRC() { withKnownIssue { #expect(abs(Self.supine.frcChange + 0.81) < 0.1) } }
+
+    /// The fitted diaphragm holds the domes at rest and leaves the breath in slack (2026-12-22): the settle's
+    /// body has the fitted compliance, the breathing body A2Passive's, and only the former sets the
+    /// resting volume.
+    @Test func fittedDiaphragmActsAtRestOnly() {
+        let r = Self.supine
+        #expect(r.settling.passive.diaphragmCompliance == A2MuscleGroup.restingDiaphragmCompliance)
+        #expect(r.body.passive.diaphragmCompliance == A2Passive().diaphragmCompliance)
+        let d = SidedCoordinate.diaphragmL.rawValue
+        #expect(r.settling.stiffness[d] > 10 * r.body.stiffness[d])
+        var slack = GravityRules(); slack.restingDiaphragmCompliance = nil
+        let s = BodyGenerator.general(.supine, rules: slack)
+        #expect(s.frcChange < r.frcChange - 0.2)
+        #expect(zip(s.body.stiffness, r.body.stiffness).allSatisfy { abs($0 - $1) < 1e-9 * abs($1) })
+    }
 
     /// Standing, derived from the hips (`BodyConfiguration.standing`, nothing fitted): a little more
     /// ribcage than sitting (Verschakelen 1995, Gómez-Recio 2024) and the same end-expiratory volume
